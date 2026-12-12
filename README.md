@@ -1,90 +1,51 @@
-# PausePair
+# PausePair｜一起歇
 
-> 目前階段：競賽／展示｜部署：目前不部署
+**「要不要陪我坐一分鐘？不用聊心事。」** 一起歇是一個繁中與英文的課間休息工具。可以選一朵雲表達心情，也能直接開始活動。需要陪伴時，只把短邀請交給同學，個人填答留在自己的畫面。
 
-## 專案簡介
+## 先試這兩條路
 
-讓課間難以開口的學生在自己的裝置整理近況，獨自或邀同學一起短暫休息，保留分享的選擇權。
+- **自己休息**　從「今天」選心情，填寫或略過精力與睡眠，再選擇可用時間。可暫停、換步驟或提前停止。收尾時才決定要不要留下這次記錄。
+- **邀請同學**　從「活動」選「兩個人」，試試「不用說話的陪伴」。先按亮出卡片，再交出裝置。對方可接受或婉拒。交還本人後才回私人畫面。
 
-
-## 專案資訊
-
-- Repository：`PausePair`
-- Project slug：`pausepair`
-- 產品型態：`web`
-- Bootstrap 模式：`scaffold`
-- 技術政策：使用者未指定時採公司技術基線；已指定的學生選型以 Profile 為準。
-
-
-## 命名對照
-
-| 用途 | 名稱 |
-|---|---|
-| GitHub repository／本機根資料夾 | `PausePair` |
-| Project slug | `pausepair` |
-| 本機 Docker Compose project | `pausepair` |
-
-
-- 主要 Compose 檔若存在，頂層固定為 `name: pausepair`；service 使用責任角色，原則上不設定 `container_name`。
-
-
-
-## 目標與主要功能
-
-- 雙語心情與睡眠紀錄
-- 個人或雙人課間活動
-- 隱私邀請卡與活動回顧
-
-- 只列入本階段已確認、可展示或可驗收的功能；構想與未來功能請明確標示為非本階段範圍。
-
-## 技術與元件
-
-| 路徑 | 責任 | 技術 | 狀態 |
-|---|---|---|---|
-| `web` | Web 前端 | Next.js | 已規劃；尚未建立 framework skeleton |
-
-## 專案結構
-
-- 新專案使用固定 component root；每個 component 本身就是 framework root，不再建立 project-name 或 framework-name wrapper。
-- 目前只記錄已核准且實際需要的元件；不建立未使用的空資料夾。
-- 每個獨立元件直接擁有自己的 manifest、lockfile、README、環境範例與框架慣例。
+「回顧」顯示自行保存的紀錄。近七日的雙人次數只計已確認完成的活動。前後感受只比較同時填寫兩次心情且確認完成的紀錄，不能推論治療效果。這裡沒有臨床評估、危機監測或自動聯絡他人的功能。
 
 ## 快速開始
 
-目前只有核准的專案結構與文件，尚未建立 framework manifest、安裝依賴或服務。請依 Student Project Profile 使用官方 initializer 完成需要的元件後，再記錄並驗證前置需求、安裝、啟動、port 與本機 URL。
+本機使用 Node.js 24、pnpm 11.16.0、Next.js 16.5.1 與 React 19.3.1。從專案根目錄執行以下指令。
 
-## 測試與品質
+```sh
+cd web
+pnpm install --frozen-lockfile
+pnpm dev
+```
 
-只記錄實際存在且已執行成功的 lint、typecheck、test、build 或手動驗收方式。若目前沒有自動化測試，請明確記錄主要人工驗收流程與限制。
+開啟 [http://localhost:4313](http://localhost:4313)。無需帳號、環境變數、金鑰或資料庫。
 
-## 環境變數與敏感資訊
+在 `web/` 執行品質檢查與建置。若要預覽編譯後的靜態網站，可使用 Python 3。
 
-- 真實值只存放於本機或部署平台，不提交 `.env`。
-- 以 `.env.example` 記錄必要的變數名稱、用途與安全 placeholder；公開前端設定不可用來保存秘密。
+```sh
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm build
+python3 -m http.server 4413 --bind 127.0.0.1 --directory out
+```
 
-## 部署狀態
+開啟 [http://127.0.0.1:4413](http://127.0.0.1:4413)。在啟動伺服器的終端機按 Ctrl+C 即可停止。開發和靜態預覽的網址不同，兩者不共用瀏覽器紀錄。
 
-目前狀態：目前不部署。只有在設定與流程實際驗證後，才補上平台、base directory、build/start command、port、healthcheck、資料與回滾方式。
+## 隱私與驗證
 
-## Git 與版本控制
+邀請不含私人答案。交還提示沒有驗證持有人身分，其他能操作同一台已解鎖裝置的人仍可能查看資料。公用設備建議略過保存。瀏覽器資料可從回顧或隱私設定刪除，沒有雲端備份。
 
-- Repository 名稱：`PausePair`
-- 全新專案由初始化器建立本機 `main` branch，並在安全掃描後以 `chore(init): 初始化學生專案結構` 提交本次初始化產物。
-- 既有 Git repository 保留原 branch 與歷史，不自動 commit。
-- 初始化不設定 `user.name`／`user.email`，不建立 remote，也不 push；後續 Git 操作遵守 [AGENTS.md](AGENTS.md)。
-- 後續操作先以 `git remote -v` 判斷本機或遠端模式；只要求 commit 時維持目前分支，獲准合併並驗證 `main` 後才安全關閉已完整合併的任務 branch。
+本機檢查涵蓋推薦、計時、資料保存、畫面交接與手機尺寸。尚未以實體手機、螢幕閱讀器或真人試辦驗證。現階段為 NFTE 競賽原型，未部署，沒有 Git 遠端。公開前需確認素材授權及競賽揭露規定。
 
-## 文件索引
+## 專案交接
 
-- [專案 Profile](docs/project-profile.md)
-- [系統架構與元件邊界](docs/architecture.md)
-- [專案範圍與驗收](docs/project-overview.md)
-- [競賽與展示準備](docs/competition.md)
-- [web 元件說明](web/README.md)
-
-## 維護與交接
-
-- 開發規則與變更分類請見 [AGENTS.md](AGENTS.md)。
-- 功能、架構、指令、環境變數、資料、測試、部署、競賽內容或限制改變時，在同一任務同步更新擁有該事實的 README／`docs/`／元件文件；文件同步是完成條件。
-- 優先維護既有權威文件，不為了形式建立空文件；若沒有文件需要變更，完成回報需說明理由。
-- LICENSE、資料集、模型與素材授權須依作者、學校及競賽規則確認，不由初始化工具自行決定。
+| 文件 | 內容 |
+|---|---|
+| [專案 Profile](docs/project-profile.md) | Repository 與本機根資料夾 `PausePair`，project slug 和本機 Compose project 均為 `pausepair` |
+| [產品範圍](docs/project-overview.md) | 使用情境、驗收方式與限制 |
+| [架構](docs/architecture.md) | 資料流、儲存、素材與依賴 |
+| [競賽依據](docs/competition.md) | MetLife 挑戰、臺灣調查、替代方案、試辦與原創性 |
+| [網站](web/README.md) | 開發、測試與使用說明 |
+| [協作規則](AGENTS.md) | 文件同步、資料安全與 Git 操作 |

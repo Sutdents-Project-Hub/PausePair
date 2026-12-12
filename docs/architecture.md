@@ -1,30 +1,20 @@
-# 系統架構與元件邊界
+# 系統架構與資料邊界
 
-## 架構原則
+`PausePair` 只包含一個 `web/` 元件，採用 Next.js App Router、React 與 TypeScript。套件清單、pnpm 鎖檔與建置指令直接放在 `web/`。靜態輸出位於 `web/out/`，可用 HTTP 伺服器預覽。專案代號與預留的本機 Compose 專案名稱均為 `pausepair`。目前無容器、後端服務、雲端帳號或部署設定。
 
-- Repository 預設為單一 Git repository，只有根目錄可擁有 `.git/`。
-- `web/`、`app/`、`cms/`、`backend/`、`worker/` 等 component 本身就是 framework root；manifest 與 lockfile 直接位於該目錄。
-- 不建立 project-name 或 framework-name wrapper。跨 component 共用程式碼只有在至少兩個真實使用者存在時才放入 `packages/`。
-- 未指定技術時採公司基線：Node.js 24 LTS、TypeScript、pnpm、Next.js、React Native with Expo、Payload CMS、NestJS 與 PostgreSQL。
-- 學生因競賽、既有 starter、硬體、授權或團隊能力採不同技術時，以核准 Profile 記錄的選型為準。
-- 本機 Docker Compose project 固定為 `pausepair`。
-- 主要 Compose 檔明確設定頂層 `name: pausepair`，service 使用責任角色且原則上不設定 `container_name`。
+## 從個人畫面到雙人活動
 
+1. `web/app/` 負責畫面、語言、鍵盤焦點、捲動和計時。未保存的近況與本次進度在分頁記憶體中。
+2. `web/lib/core.ts` 定義雙語活動、推薦、邀請、儲存驗證與七日摘要。先依人數、可用時間篩選，再用選填近況排列順序。睡眠只供自己回顧，不參與風險評分。活動也能直接從清單選取。
+3. 邀請文字只取活動與語言。使用者可以主動複製文字，剪貼簿的後續可見性由裝置決定。網站沒有傳送邀請的服務。
+4. 交接時以 `sessionStorage` 的 `pausepair.shared` 標記共用狀態。雙人畫面隱藏私人導覽，交還後由本人按鈕確認。這只是交接提示，沒有驗證身分。重新載入會失去進行中的活動。
+5. 活動倒數依截止時間計算。背景分頁可能延後畫面更新，歸零仍由使用者決定是否完成。
 
+## 保存與刪除
 
-## 已核准元件
+- 個人按下保存才寫入同源的 `localStorage`，鍵名 `pausepair.records.v1`。記錄活動識別碼、時間、參與方式、完成狀態，以及自選填寫的心情、精力與睡眠。未輸入的欄位保留空值。沒有收集同行者的回答、姓名或聯絡資料。
+- 上述資料沒有應用程式層加密，其他能開啟同一瀏覽器設定檔的人也可能讀到。共用裝置請避免保存。清除瀏覽器網站資料、私密模式結束或更換網址與連接埠都可能讓紀錄消失或無法讀取，沒有跨裝置備份。
+- 回顧以裝置當地日期計算含今天在內的七天。平均數只採用已填答的項目，不用零代替缺漏。單筆與全部刪除均需明確確認。
+- `web/public/art/` 提供五張本地 SVG。圖示使用 Lucide，套件來源與授權見 [Lucide](https://lucide.dev/license) 與安裝套件的 LICENSE。沒有外部字型、聊天服務或分析追蹤 SDK。
 
-- `web/`：Web 前端；framework=`Next.js`；package_manager=`pnpm`；technology_source=`specified`。
-
-## 結構例外
-
-無；使用公司固定 component root。
-
-## 跨元件與信任邊界
-
-- UI 可見性不是授權；秘密、資料庫、重要外部 API 與高風險操作由可信任的 backend／platform 邊界持有。
-- 新增 component、改變 framework／runtime／package manager、移動責任或建立新的外部服務前，先更新本文件與 Profile 並取得批准。
-
-## 專案限制
-
-- 個人紀錄由使用者自選保存、僅限本機。無登入、診斷或對外自動傳送。
+要新增帳號、遠端同步、生成式對談或任何對外資料傳輸，需重新評估同意流程、資料保存和存取界線。

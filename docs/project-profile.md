@@ -9,6 +9,7 @@
 - Stage：`competition`
 - Product type：`web`
 - Bootstrap mode：`scaffold`
+- 後續實作：在獨立的 `web/` 建立可操作的靜態網站，初始化模式僅記錄初始結構。
 - Deployment：`none`
 - Team collaboration：`false`
 - Technology policy：未指定時採公司技術基線
@@ -34,7 +35,7 @@
 
 ## 關注事項
 
-- 目前沒有額外 concern
+- 青少年自述資料的最小化、共享裝置的畫面交接與自願參與。詳見[資料邊界](architecture.md)。
 
 ## 假設
 
@@ -42,4 +43,4 @@
 
 ## 未決定事項
 
-- 目前沒有未決定事項
+- 若實際在學校推廣，需先驗證學生是否願意使用、當地手機規範與試辦支援方式。目前沒有合作承諾。
