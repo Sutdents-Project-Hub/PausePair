@@ -300,6 +300,7 @@ export function remaining(deadline: number, now: number) {
 }
 
 // Four independent cards: two copies of each existing pair activity.
-export const paperActivities = ["parallel", "parallel", "colors", "colors"].map(
-  (id) => activities.find((a) => a.id === id)!,
+export const tableActivities = ["parallel", "colors"].map(
+  (id) => activities.find((activity) => activity.id === id)!,
 );
+export const paperActivities = tableActivities.flatMap((activity) => [activity, activity]);

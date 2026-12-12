@@ -34,6 +34,7 @@ import {
   type Entry,
   type Activity,
 } from "../lib/core";
+import { readTabMode, writeHandoff, writePublicMode } from "../lib/tab-mode";
 import { PaperCards } from "./paper-cards";
 
 type Screen =
@@ -46,6 +47,7 @@ type Screen =
   | "declined"
   | "run"
   | "return"
+  | "next"
   | "result"
   | "settings"
   | "loading"
@@ -207,7 +209,12 @@ export default function Home() {
   const scroll = useRef<Record<string, number>>({});
   const [shared, setShared] = useState(false);
   const [skipped, setSkipped] = useState(false);
+  const [publicDevice, setPublicDevice] = useState(false);
+  const [modeError, setModeError] = useState(false);
+  const exitDialog = useRef<HTMLDialogElement>(null);
+  const canAccessRecords = useRef(false);
   function load() {
+    if (!canAccessRecords.current) return;
     try {
       setRecords(decode(localStorage.getItem(KEY)));
       setCorrupt(false);
@@ -218,19 +225,24 @@ export default function Home() {
   }
   useEffect(() => {
     const init = window.setTimeout(() => {
-      let lock = false;
-      try {
-        lock = sessionStorage.getItem("pausepair.shared") === "1";
-      } catch {}
-      if (lock) {
+      const mode = readTabMode();
+      if (mode === "handoff") {
         setShared(true);
         setScreen("return");
-      } else {
-        load();
-        setScreen("today");
+        return;
       }
+      if (mode === "personal") {
+        canAccessRecords.current = true;
+        load();
+      } else {
+        setPublicDevice(true);
+        setModeError(mode === "unavailable");
+      }
+      setScreen(mode === "next" || mode === "unavailable" ? "next" : "today");
     }, 0);
-    const sync = () => load();
+    const sync = (event: StorageEvent) => {
+      if (event.key === KEY || event.key === null) load();
+    };
     window.addEventListener("storage", sync);
     return () => {
       clearTimeout(init);
@@ -280,6 +292,7 @@ export default function Home() {
   }
   function go(next: Screen) {
     if (shared && next === "paper") return;
+    if (publicDevice && (next === "review" || next === "recommend" || next === "result")) return;
     if (screen === "result" && next !== "result") reset();
     if (next !== "run") setRunning(false);
     if (next === "library" && screen !== "run" && screen !== "result") {
@@ -305,6 +318,49 @@ export default function Home() {
     setOffset(0);
     setAfter(null);
     setSkipped(false);
+  }
+  function startClean() {
+    reset();
+    setShared(false);
+    setRunning(false);
+    setActivity(activities[0]);
+    setSource("today");
+    setFilter("all");
+    setStep(0);
+    setSeconds(60);
+    deadline.current = 0;
+    setCompleted(false);
+    setSaved(false);
+    setPending(null);
+    setRecords([]);
+    setCorrupt(false);
+    setStorageError(false);
+    returnTarget.current = null;
+    go("today");
+    scroll.current = {};
+  }
+  function enablePublicDevice() {
+    canAccessRecords.current = false;
+    setPublicDevice(true);
+    setModeError(!writePublicMode("active"));
+    startClean();
+  }
+  function nextUser() {
+    setModeError(!writePublicMode("active"));
+    startClean();
+  }
+  function leavePublicDevice() {
+    exitDialog.current?.close();
+    if (!writePublicMode("personal")) {
+      setModeError(true);
+      setNotice(t("無法關閉公用裝置模式，本頁會繼續使用公用模式。", "Could not turn off public device mode. This page will stay in public mode."));
+      return;
+    }
+    setModeError(false);
+    setPublicDevice(false);
+    startClean();
+    canAccessRecords.current = true;
+    load();
   }
   function openLibrary(f = "all") {
     setFilter(f);
@@ -332,34 +388,52 @@ export default function Home() {
     go("run");
   }
   function handoff() {
-    try {
-      sessionStorage.setItem("pausepair.shared", "1");
-      if (sessionStorage.getItem("pausepair.shared") !== "1") throw Error();
-      setShared(true);
-      go("handoff");
-    } catch {
+    if (publicDevice) {
+      setModeError(!writePublicMode("next"));
+    } else if (!writeHandoff(true)) {
       setNotice(
         t(
-          "無法建立安全交接，請先使用獨自活動。",
-          "A private handoff is unavailable. Please choose a solo activity.",
+          "無法建立交接，請先使用獨自活動。",
+          "Handoff is unavailable. Please choose a solo activity.",
         ),
       );
+      return;
     }
+    canAccessRecords.current = false;
+    setShared(true);
+    go("handoff");
   }
   function finish(done: boolean) {
     setRunning(false);
+    if (publicDevice) {
+      setModeError(!writePublicMode("next"));
+      go("next");
+      return;
+    }
     setCompleted(done);
     go(shared ? "return" : "result");
   }
-  function reclaim() {
-    try {
-      sessionStorage.removeItem("pausepair.shared");
-    } catch {}
+  function releaseHandoff() {
+    if (!writeHandoff(false)) {
+      setNotice(t("無法結束交還，請稍後再試。", "Could not end the handoff. Please try again."));
+      return false;
+    }
     setShared(false);
+    canAccessRecords.current = true;
     load();
-    go(screen === "return" && activity.pair ? "result" : "today");
+    return true;
+  }
+  function reclaim() {
+    if (releaseHandoff()) go(activity.pair ? "result" : "today");
+  }
+  function chooseSoloAfterDecline() {
+    if (!publicDevice && !releaseHandoff()) return;
+    setCheckin({ ...checkin, mode: "solo" });
+    setActivity(activities[0]);
+    start(activities[0]);
   }
   function save() {
+    if (!canAccessRecords.current) return;
     if (corrupt) {
       setNotice(
         t(
@@ -412,6 +486,7 @@ export default function Home() {
     }
   }
   function confirmDelete() {
+    if (!canAccessRecords.current) return;
     let ok = false;
     try {
       if (pending === "clear") {
@@ -441,10 +516,11 @@ export default function Home() {
     dialog.current?.close();
   }
   function askDelete(id: string) {
+    if (!canAccessRecords.current) return;
     setPending(id);
     dialog.current?.showModal();
   }
-  const privateHidden = shared || ["handoff", "declined"].includes(screen);
+  const privateHidden = shared || screen === "next";
   const rec = recommend(checkin, offset);
   const days = lastSeven(records);
   const summary = stats(records);
@@ -471,7 +547,7 @@ export default function Home() {
             </span>
           </button>
           <nav aria-label={t("主要導覽", "Main navigation")}>
-            {(["today", "library", "review"] as Screen[]).map((s, i) => (
+            {(["today", "library", ...(publicDevice ? [] : ["review"])] as Screen[]).map((s, i) => (
               <button
                 key={s}
                 aria-current={screen === s ? "page" : undefined}
@@ -519,8 +595,28 @@ export default function Home() {
             PausePair · {t("留一點空白給自己", "A little space for you")}
           </p>
         )}
+        {modeError && (
+          <p className="error" role="status">
+            {t(
+              "瀏覽器無法確認這個分頁的公用模式設定。公用模式在本頁仍有效，重新整理後請先查看模式。",
+              "The browser could not verify this tab’s public mode setting. Public mode is active on this page. Check the mode before continuing after a refresh.",
+            )}
+          </p>
+        )}
         {screen === "today" && (
           <>
+            <div className="device-strip">
+              <ShieldCheck size={18} />
+              <div className="device-strip-copy">
+                <span>{publicDevice
+                  ? t("公用裝置模式已開啟", "Public device mode is on")
+                  : t("正在使用學校或共用裝置？", "Using a school or shared device?")}</span>
+                <button className="text-button" onClick={() => go("settings")}>
+                  {publicDevice ? t("模式設定", "Mode settings") : t("公用裝置模式", "Public device mode")}
+                  <ArrowRight size={16} />
+                </button>
+              </div>
+            </div>
             <div className="eyebrow">
               <span className="tiny-sun">
                 <Sun size={16} />
@@ -553,30 +649,37 @@ export default function Home() {
                     "No need to feel better right away. Make a little time for yourself, just as you are.",
                   )}
                 </p>
-                <p className="field-title">
-                  {t(
-                    "此刻的你，比較像哪朵雲？",
-                    "Which little cloud feels like you?",
-                  )}
-                  <span>{t("選填", "optional")}</span>
-                </p>
-                <Mood
-                  lang={lang}
-                  value={checkin.mood}
-                  onChange={(mood) => {
-                    setSkipped(false);
-                    setCheckin({ ...checkin, mood });
-                  }}
-                />
+                {!publicDevice && (
+                  <>
+                    <p className="field-title">
+                      {t(
+                        "此刻的你，比較像哪朵雲？",
+                        "Which little cloud feels like you?",
+                      )}
+                      <span>{t("選填", "optional")}</span>
+                    </p>
+                    <Mood
+                      lang={lang}
+                      value={checkin.mood}
+                      onChange={(mood) => {
+                        setSkipped(false);
+                        setCheckin({ ...checkin, mood });
+                      }}
+                    />
+                  </>
+                )}
                 <div className="hero-actions">
                   <button
                     className="primary"
                     onClick={() => {
-                      setSkipped(false);
-                      go("recommend");
+                      if (publicDevice) openLibrary();
+                      else {
+                        setSkipped(false);
+                        go("recommend");
+                      }
                     }}
                   >
-                    {t("找到我的小休息", "Find my little break")}
+                    {publicDevice ? t("選一個活動", "Choose an activity") : t("找到我的小休息", "Find my little break")}
                     <ArrowRight size={18} />
                   </button>
                   <button id="quick-invite" className="text-button" onClick={quickInvite}>
@@ -586,7 +689,7 @@ export default function Home() {
                 </div>
                 <p className="invite-hint">{t("邀同學安靜坐一分鐘，不必說明心情。", "Sit quietly with a classmate for a minute. No feelings to explain.")}</p>
                 <button id="paper-today" className="text-button paper-link" onClick={() => openPreview("paper", "paper-today")}>
-                  <Printer size={17} />{t("課間不用手機？拿張紙本卡", "No phones at break? Take a paper card")}
+                  <Printer size={17} />{t("紙本卡與開放桌牌", "Paper cards & open table signs")}
                 </button>
               </div>
               <div className="hero-art">
@@ -601,7 +704,7 @@ export default function Home() {
                 />
               </div>
             </section>
-            <div className="privacy-strip">
+            {!publicDevice && <div className="privacy-strip">
               <ShieldCheck size={16} />
               {t(
                 "這裡的感受只屬於你。預設不保存，想留下時再選擇。",
@@ -611,7 +714,7 @@ export default function Home() {
                 {t("了解隱私", "Privacy")}
                 <ArrowRight size={14} />
               </button>
-            </div>
+            </div>}
             <section className="quick-section">
               <div className="section-heading">
                 <div>
@@ -685,7 +788,7 @@ export default function Home() {
             </aside>
           </>
         )}
-        {screen === "recommend" && (
+        {screen === "recommend" && !publicDevice && (
           <section className="panel">
             <button className="text-button" onClick={() => go("today")}>
               <ArrowLeft size={16} />
@@ -904,7 +1007,7 @@ export default function Home() {
               </p>
             </div>
             <button id="paper-library" className="text-button paper-link" onClick={() => openPreview("paper", "paper-library")}>
-              <Printer size={18} />{t("紙本課間卡 · 不用手機也能一起歇", "Paper break cards · pause together without phones")}
+              <Printer size={18} />{t("紙本卡與開放桌牌", "Paper cards & open table signs")}
             </button>
             <div
               className="filters"
@@ -956,14 +1059,16 @@ export default function Home() {
               {t("不用說原因，也能一起歇", "Company, without explaining")}
             </h1>
             <p>
-              {t(
-                "這張邀請不含你的感受、睡眠或紀錄。手動複製給對方，或直接亮出卡片。",
-                "This invitation includes no feelings, sleep, or history. Copy it yourself, or show the card.",
-              )}
+              {publicDevice
+                ? t("亮出卡片，讓同學自己決定是否加入。", "Show the card and let your classmate decide whether to join.")
+                : t(
+                    "這張邀請不含你的感受、睡眠或紀錄。手動複製給對方，或直接亮出卡片。",
+                    "This invitation includes no feelings, sleep, or history. Copy it yourself, or show the card.",
+                  )}
             </p>
             <blockquote>{invitation(activity, lang)}</blockquote>
             <div className="actions">
-              <button
+              {!publicDevice && <button
                 onClick={async () => {
                   try {
                     await navigator.clipboard.writeText(
@@ -987,18 +1092,18 @@ export default function Home() {
               >
                 <Copy size={17} />
                 {t("複製邀請", "Copy invitation")}
-              </button>
+              </button>}
               <button className="primary" onClick={handoff}>
                 {t("亮出卡片／交給對方", "Show card / hand over")}
                 <ArrowRight size={18} />
               </button>
             </div>
-            <p className="fine">
+            {!publicDevice && <p className="fine">
               {t(
                 "下一頁會隱藏所有私人內容，再把手機交給對方。",
                 "The next screen hides all private content. Then hand over the phone.",
               )}
-            </p>
+            </p>}
           </section>
         )}
         {screen === "handoff" && (
@@ -1043,26 +1148,20 @@ export default function Home() {
               {t("沒關係，謝謝你告訴我", "That’s okay. Thanks for saying so.")}
             </h1>
             <p>
-              {t(
-                "先把手機交還本人。接著可以選一個人的休息。",
-                "Please hand the phone back. A solo break is available next.",
-              )}
+              {publicDevice
+                ? t("可以留在這裡獨自休息，或結束後把裝置讓給下一位。", "You can stay for a solo break or leave the device ready for the next person.")
+                : t("先把手機交還本人。接著可以選一個人的休息。", "Please hand the phone back. A solo break is available next.")}
             </p>
-            <button
-              className="primary"
-              onClick={() => {
-                try {
-                  sessionStorage.removeItem("pausepair.shared");
-                } catch {}
-                setShared(false);
-                load();
-                setCheckin({ ...checkin, mode: "solo" });
-                setActivity(activities[0]);
-                start(activities[0]);
-              }}
-            >
-              {t("我是本人，改為獨自休息", "I’m the owner. Start a solo break")}
-            </button>
+            <div className="actions">
+              <button className="primary" onClick={chooseSoloAfterDecline}>
+                {publicDevice
+                  ? t("改為獨自休息", "Take a solo break")
+                  : t("我是本人，改為獨自休息", "I’m the owner. Start a solo break")}
+              </button>
+              {publicDevice && (
+                <button onClick={() => finish(false)}>{t("結束並交還", "Finish and hand back")}</button>
+              )}
+            </div>
           </section>
         )}
         {screen === "run" && (
@@ -1129,7 +1228,9 @@ export default function Home() {
             </div>
             <p className="fine" aria-live="polite">
               {seconds === 0
-                ? t(
+                ? publicDevice
+                  ? t("時間到了。準備好就可以結束。", "Time is up. Finish when you are ready.")
+                  : t(
                     "時間到了。沒有自動記完成，由你決定何時結束。",
                     "Time is up. Nothing is marked complete automatically. Finish when you are ready.",
                   )
@@ -1165,7 +1266,17 @@ export default function Home() {
             </button>
           </section>
         )}
-        {screen === "result" && (
+        {screen === "next" && (
+          <section className="flow shared">
+            <ShieldCheck size={44} />
+            <h1>{t("把裝置留給下一位", "Ready for the next person")}</h1>
+            <p>{t("按「下一位」重新開始。公用裝置模式會保持開啟。", "Choose Next person for a fresh start. Public device mode will stay on.")}</p>
+            <button className="primary" onClick={nextUser}>
+              {t("下一位", "Next person")} <ArrowRight size={17} />
+            </button>
+          </section>
+        )}
+        {screen === "result" && !publicDevice && (
           <section className="flow panel">
             <img
               className="flow-art"
@@ -1242,7 +1353,7 @@ export default function Home() {
             )}
           </section>
         )}
-        {screen === "review" && (
+        {screen === "review" && !publicDevice && (
           <section>
             <div className="page-heading">
               <span className="overline">LITTLE MOMENTS, YOURS TO KEEP</span>
@@ -1430,44 +1541,71 @@ export default function Home() {
           <section className="panel settings">
             <span className="overline">YOUR SPACE, YOUR CHOICE</span>
             <h1>{t("本機隱私設定", "Your local privacy")}</h1>
-            <ShieldCheck size={44} />
-            <h2>
-              {t(
-                "預設不留下，想留才保存",
-                "Unsaved by default. Yours to keep.",
+            <section className="device-settings" aria-labelledby="device-mode-title">
+              <h2 id="device-mode-title">{t("公用裝置模式", "Public device mode")}</h2>
+              <p>
+                {t(
+                  "適合學校或共用裝置。這個分頁只提供活動、邀請與紙卡，開啟時會清除這一頁尚未保存的填答，已存資料仍留在瀏覽器。",
+                  "For school or shared devices. This tab offers activities, invitations, and paper cards. Turning it on clears unsaved answers on this page. Saved data stays in the browser.",
+                )}
+              </p>
+              <p>
+                {t(
+                  "這個模式沒有密碼保護。關閉後，既有紀錄可能重新顯示。共用裝置建議使用獨立的瀏覽器設定檔。",
+                  "This mode has no password protection. Existing records may be visible when it is turned off. On a shared device, use a separate browser profile.",
+                )}
+              </p>
+              {publicDevice ? (
+                <div className="actions">
+                  <button className="primary" onClick={() => finish(false)}>{t("交給下一位", "Hand back for the next person")}</button>
+                  <button onClick={() => exitDialog.current?.showModal()}>{t("關閉公用裝置模式", "Turn off public device mode")}</button>
+                </div>
+              ) : (
+                <button className="primary" onClick={enablePublicDevice}>{t("開啟公用裝置模式", "Turn on public device mode")}</button>
               )}
-            </h2>
-            <p>
-              {t(
-                "填答與活動先留在目前分頁的記憶體。只有你在收尾選擇保存，才會寫入這個瀏覽器的 localStorage；最多保留最近 1,000 筆。沒有登入、雲端同步、追蹤、AI 對話或自動傳送。",
-                "Answers and activities stay in this tab’s memory until you choose to save at the end. Saved records use this browser’s localStorage, up to the latest 1,000 entries. There is no login, cloud sync, tracking, AI chat, or automatic sending.",
-              )}
-            </p>
-            <p>
-              {t(
-                "共用裝置或瀏覽器的其他人可開啟回顧。交接畫面只隱藏內容，並非密碼保護；請只交給信任的人。關閉分頁不會刪除已存紀錄；無痕模式或清除網站資料可能移除它們。",
-                "Others using this browser can open your review. Handoff screens hide content, but are not password protection; share only with people you trust. Closing the tab does not delete saved records. Private browsing or clearing site data may remove them.",
-              )}
-            </p>
-            <p>
-              {t(
-                "一起歇是自覺與休息工具，不提供醫療建議、診斷、偵測或成效保證。心情和睡眠的變化可以幫你觀察自己，不能推論因果。",
-                "PausePair supports awareness and breaks. It provides no medical advice, diagnosis, detection, or outcome guarantees. Mood and sleep patterns can help you notice your experience; they do not establish cause and effect.",
-              )}
-            </p>
-            <button onClick={() => askDelete("clear")}>
-              <Trash2 size={16} />
-              {t(
-                "清除這個瀏覽器的所有紀錄",
-                "Delete all records from this browser",
-              )}
-            </button>
-            <p className="fine">
-              {records.length} {t("筆已存紀錄", "saved records")}
-            </p>
+            </section>
+            {!publicDevice && (
+              <>
+                <ShieldCheck size={44} />
+                <h2>
+                  {t(
+                    "預設不留下，想留才保存",
+                    "Unsaved by default. Yours to keep.",
+                  )}
+                </h2>
+                <p>
+                  {t(
+                    "填答與活動先留在目前分頁的記憶體。只有你在收尾選擇保存，才會寫入這個瀏覽器的 localStorage；最多保留最近 1,000 筆。沒有登入、雲端同步、追蹤、AI 對話或自動傳送。",
+                    "Answers and activities stay in this tab’s memory until you choose to save at the end. Saved records use this browser’s localStorage, up to the latest 1,000 entries. There is no login, cloud sync, tracking, AI chat, or automatic sending.",
+                  )}
+                </p>
+                <p>
+                  {t(
+                    "共用裝置或瀏覽器的其他人可開啟回顧。交接畫面只隱藏內容，並非密碼保護；請只交給信任的人。關閉分頁不會刪除已存紀錄；無痕模式或清除網站資料可能移除它們。",
+                    "Others using this browser can open your review. Handoff screens hide content, but are not password protection; share only with people you trust. Closing the tab does not delete saved records. Private browsing or clearing site data may remove them.",
+                  )}
+                </p>
+                <p>
+                  {t(
+                    "一起歇是自覺與休息工具，不提供醫療建議、診斷、偵測或成效保證。心情和睡眠的變化可以幫你觀察自己，不能推論因果。",
+                    "PausePair supports awareness and breaks. It provides no medical advice, diagnosis, detection, or outcome guarantees. Mood and sleep patterns can help you notice your experience; they do not establish cause and effect.",
+                  )}
+                </p>
+                <button onClick={() => askDelete("clear")}>
+                  <Trash2 size={16} />
+                  {t(
+                    "清除這個瀏覽器的所有紀錄",
+                    "Delete all records from this browser",
+                  )}
+                </button>
+                <p className="fine">
+                  {records.length} {t("筆已存紀錄", "saved records")}
+                </p>
+              </>
+            )}
           </section>
         )}
-        {!privateHidden && (corrupt || storageError) && (
+        {!privateHidden && !publicDevice && (corrupt || storageError) && (
           <div className="error" role="status">
             {corrupt
               ? t(
@@ -1504,7 +1642,17 @@ export default function Home() {
           <small>SDG 3 · {t("健康與福祉", "Good Health and Well-Being")}</small>
         </footer>
       )}
-      <dialog
+      {publicDevice && screen === "settings" && (
+        <dialog ref={exitDialog} role="alertdialog" aria-labelledby="exit-mode-title" aria-describedby="exit-mode-warning">
+          <h2 id="exit-mode-title">{t("要關閉公用裝置模式嗎？", "Turn off public device mode?")}</h2>
+          <p id="exit-mode-warning">{t("關閉後，這個瀏覽器原有的紀錄可能重新顯示。", "This browser’s existing records may be visible again.")}</p>
+          <div className="actions">
+            <button autoFocus onClick={() => exitDialog.current?.close()}>{t("保留公用模式", "Keep public mode")}</button>
+            <button onClick={leavePublicDevice}>{t("確認關閉", "Confirm turn off")}</button>
+          </div>
+        </dialog>
+      )}
+      {!publicDevice && !privateHidden && <dialog
         ref={dialog}
         role="alertdialog"
         aria-labelledby="delete-title"
@@ -1531,7 +1679,7 @@ export default function Home() {
             {t("確認刪除", "Confirm deletion")}
           </button>
         </div>
-      </dialog>
+      </dialog>}
     </>
   );
 }
