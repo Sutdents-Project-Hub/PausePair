@@ -298,3 +298,8 @@ export function stats(entries: Entry[], now = new Date()) {
 export function remaining(deadline: number, now: number) {
   return Math.max(0, Math.ceil((deadline - now) / 1000));
 }
+
+// Four independent cards: two copies of each existing pair activity.
+export const paperActivities = ["parallel", "parallel", "colors", "colors"].map(
+  (id) => activities.find((a) => a.id === id)!,
+);

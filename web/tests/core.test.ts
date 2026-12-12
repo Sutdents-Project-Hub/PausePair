@@ -212,3 +212,15 @@ test("countdown uses deadlines, catches up after background throttling, clamps t
   assert.equal(remaining(61000, 30001), 31);
   assert.equal(remaining(61000, 62000), 0);
 });
+
+test("paper cards reuse the two pair activities, twice each, with bilingual steps", async () => {
+  const { paperActivities } = await import("../lib/core.ts");
+  assert.deepEqual(paperActivities.map(a => a.minutes), [1, 1, 3, 3]);
+  assert.deepEqual(paperActivities.map(a => a.id), ["parallel", "parallel", "colors", "colors"]);
+  for (const a of paperActivities) {
+    assert.equal(a, activities.find(item => item.id === a.id));
+    assert.equal(a.pair, true);
+    assert.equal(a.steps.length, 3);
+    for (const step of a.steps) assert.ok(step.every(value => value.length > 0));
+  }
+});

@@ -13,10 +13,10 @@ import {
   Copy,
   Pause,
   Play,
-  ChevronRight,
   Sparkles,
   Trash2,
   BookOpen,
+  Printer,
 } from "lucide-react";
 import {
   activities,
@@ -34,6 +34,8 @@ import {
   type Entry,
   type Activity,
 } from "../lib/core";
+import { PaperCards } from "./paper-cards";
+
 type Screen =
   | "today"
   | "library"
@@ -46,7 +48,8 @@ type Screen =
   | "return"
   | "result"
   | "settings"
-  | "loading";
+  | "loading"
+  | "paper";
 const moodWords = [
   ["很低落", "有點累", "還可以", "輕鬆些", "很不錯"],
   ["Very low", "A bit low", "Okay", "Lighter", "Feeling good"],
@@ -248,7 +251,35 @@ export default function Home() {
     const id = window.setInterval(tick, 200);
     return () => clearInterval(id);
   }, [running]);
+  const returnTarget = useRef<{ screen: Screen; id: string; y: number } | null>(null);
+  function openPreview(next: "paper" | "invite", id: string) {
+    returnTarget.current = { screen, id, y: window.scrollY };
+    go(next);
+  }
+  function backFromPreview() {
+    const target = returnTarget.current;
+    go(target?.screen ?? source);
+    requestAnimationFrame(() => {
+      if (target) {
+        document.getElementById(target.id)?.focus({ preventScroll: true });
+        window.scrollTo({ top: target.y, behavior: "instant" });
+      }
+    });
+  }
+  function quickInvite() {
+    setSkipped(true);
+    setActivity(activities.find((a) => a.id === "parallel")!);
+    setSource("today");
+    setAfter(null);
+    setSaved(false);
+    setCompleted(false);
+    scroll.current.invite = 0;
+    scroll.current.run = 0;
+    scroll.current.result = 0;
+    openPreview("invite", "quick-invite");
+  }
   function go(next: Screen) {
+    if (shared && next === "paper") return;
     if (screen === "result" && next !== "result") reset();
     if (next !== "run") setRunning(false);
     if (next === "library" && screen !== "run" && screen !== "result") {
@@ -281,6 +312,7 @@ export default function Home() {
     go("library");
   }
   function select(a: Activity) {
+    returnTarget.current = null;
     setSource(screen === "recommend" ? "today" : screen);
     setActivity(a);
     setAfter(null);
@@ -480,7 +512,7 @@ export default function Home() {
         id="main"
         ref={main}
         tabIndex={-1}
-        className={privateHidden ? "shared-main" : ""}
+        className={screen === "paper" ? "paper-main" : privateHidden ? "shared-main" : ""}
       >
         {screen === "loading" && (
           <p className="loading">
@@ -547,11 +579,15 @@ export default function Home() {
                     {t("找到我的小休息", "Find my little break")}
                     <ArrowRight size={18} />
                   </button>
-                  <button className="text-button" onClick={() => openLibrary()}>
-                    {t("直接逛逛活動", "Just explore")}
-                    <ChevronRight size={16} />
+                  <button id="quick-invite" className="text-button" onClick={quickInvite}>
+                    <Users size={18} />
+                    {t("邀同學歇 1 分鐘", "Invite a classmate · 1 min")}
                   </button>
                 </div>
+                <p className="invite-hint">{t("邀同學安靜坐一分鐘，不必說明心情。", "Sit quietly with a classmate for a minute. No feelings to explain.")}</p>
+                <button id="paper-today" className="text-button paper-link" onClick={() => openPreview("paper", "paper-today")}>
+                  <Printer size={17} />{t("課間不用手機？拿張紙本卡", "No phones at break? Take a paper card")}
+                </button>
               </div>
               <div className="hero-art">
                 <img
@@ -854,6 +890,7 @@ export default function Home() {
             )}
           </section>
         )}
+        {screen === "paper" && !privateHidden && <PaperCards lang={lang} onBack={backFromPreview} />}
         {screen === "library" && (
           <section>
             <div className="page-heading">
@@ -866,6 +903,9 @@ export default function Home() {
                 )}
               </p>
             </div>
+            <button id="paper-library" className="text-button paper-link" onClick={() => openPreview("paper", "paper-library")}>
+              <Printer size={18} />{t("紙本課間卡 · 不用手機也能一起歇", "Paper break cards · pause together without phones")}
+            </button>
             <div
               className="filters"
               aria-label={t("活動篩選", "Filter activities")}
@@ -900,7 +940,7 @@ export default function Home() {
         )}
         {screen === "invite" && (
           <section className="flow panel">
-            <button className="text-button" onClick={() => go(source)}>
+            <button className="text-button" onClick={() => source === "today" && returnTarget.current?.id === "quick-invite" ? backFromPreview() : go(source)}>
               <ArrowLeft size={16} />
               {t("返回", "Back")}
             </button>
@@ -1190,7 +1230,7 @@ export default function Home() {
               )}
             </p>
             {((after !== null && after <= 2) ||
-              (checkin.mood !== null && checkin.mood <= 2)) && (
+              (!skipped && checkin.mood !== null && checkin.mood <= 2)) && (
               <div className="support">
                 <p>
                   {t(
