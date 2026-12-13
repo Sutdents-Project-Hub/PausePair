@@ -117,25 +117,25 @@ export const activities: Activity[] = [
     id: "colors",
     title: ["找一樣的天空色", "Find a shared color"],
     subtitle: [
-      "小小觀察，不必談心事",
-      "A little noticing, no personal questions",
+      "輪流指選，再一起找同色的東西",
+      "Take turns choosing, then spot a match together",
     ],
     minutes: 3,
     pair: true,
-    quiet: false,
+    quiet: true,
     art: "together",
     steps: [
       [
-        "邀請彼此找一樣藍色或橘色的東西，可以坐著找。",
-        "Invite each other to spot something blue or orange. You can stay seated.",
+        "坐著輪流指一樣有顏色的東西，讓對方看見。",
+        "Stay seated. Take turns pointing to a colored object you can both see.",
       ],
       [
-        "輪流指給對方看。不想說話就用手指或點頭，沒有標準答案。",
-        "Take turns pointing it out. Point or nod if you prefer silence; there is no right answer.",
+        "各自找一樣跟對方所指同色的東西，再指給對方看。",
+        "Find something in the color your partner picked, then point it out.",
       ],
       [
-        "再找一個圓形。找到或沒找到，都可以說聲謝謝或揮揮手結束。",
-        "Look for a round shape. Whether you find one or not, finish with a thank you or a wave.",
+        "指選其中一個顏色，一起找同色的東西。找不到也可點頭結束，想停就自己找。",
+        "Point to choose one of the two colors and look for a match together. Nod to finish, or stop and look on your own.",
       ],
     ],
   },
@@ -167,11 +167,11 @@ export const activities: Activity[] = [
   },
 ];
 export const text = (words: Words, lang: Lang) => words[lang === "zh" ? 0 : 1];
-export function recommend(c: Checkin, offset = 0): Activity {
+export function recommend(c: Checkin, offset = 0, previousCompany?: string): Activity {
   const pool = activities.filter(
     (a) => a.pair === (c.mode === "pair") && a.minutes <= c.minutes,
   );
-  const preferred =
+  const preferred = pool.find((a) => a.pair && a.id === previousCompany)?.id ?? (
     c.mode === "pair"
       ? c.energy !== null && c.energy >= 4
         ? "colors"
@@ -184,7 +184,8 @@ export function recommend(c: Checkin, offset = 0): Activity {
             ? "shoulders"
             : c.minutes >= 5
               ? "paper"
-              : "cloud";
+              : "cloud"
+  );
   const ranked = [...pool].sort((a, b) => {
     const score = (x: Activity) => (x.id === preferred ? 20 : 0) + x.minutes;
     return score(b) - score(a);
@@ -199,6 +200,13 @@ export function invitation(a: Activity, lang: Lang) {
     ? `要不要一起花 ${a.minutes} 分鐘「${a.title[0]}」？不用聊心事，也可以隨時停下。不方便也完全沒關係。`
     : `Want to take ${a.minutes} minutes for “${a.title[1]}” together? No personal questions, and we can stop anytime. It is completely okay to pass.`;
 }
+export const companyAnswers = {
+  yes: ["有", "Yes"],
+  no: ["沒有", "No"],
+  unsure: ["不確定", "Not sure"],
+} as const satisfies Record<string, Words>;
+export type CompanyAnswer = keyof typeof companyAnswers;
+
 export type Entry = {
   id: string;
   at: string;
@@ -209,6 +217,7 @@ export type Entry = {
   energy: number | null;
   sleep: number | null;
   completed: boolean;
+  company?: CompanyAnswer;
 };
 export const KEY = "pausepair.records.v1";
 const rating = (v: unknown) =>
@@ -231,7 +240,11 @@ export function validEntry(x: unknown): x is Entry {
         Number.isFinite(v.sleep) &&
         v.sleep >= 0 &&
         v.sleep <= 24)) &&
-    typeof v.completed === "boolean"
+    typeof v.completed === "boolean" &&
+    (v.company === undefined ||
+      (v.pair &&
+        v.completed &&
+        (v.company === "yes" || v.company === "no" || v.company === "unsure")))
   );
 }
 export function decode(raw: string | null): Entry[] {
@@ -285,9 +298,16 @@ export function stats(entries: Entry[], now = new Date()) {
   const changes = rows.filter(
     (e) => e.completed && e.before !== null && e.after !== null,
   );
+  const pairs = rows.filter((e) => e.completed && e.pair);
+  const answered = pairs.filter((e) => e.company !== undefined);
   return {
     count: rows.filter((e) => e.completed).length,
-    pairs: rows.filter((e) => e.completed && e.pair).length,
+    pairs: pairs.length,
+    company: {
+      yes: answered.filter((e) => e.company === "yes").length,
+      answered: answered.length,
+      unanswered: pairs.length - answered.length,
+    },
     change: changes.length
       ? changes.reduce((sum, e) => sum + e.after! - e.before!, 0) /
         changes.length
@@ -295,6 +315,14 @@ export function stats(entries: Entry[], now = new Date()) {
     changeCount: changes.length,
   };
 }
+export function recentCompanyActivity(entries: Entry[], now = new Date()) {
+  const latest = lastSeven(entries, now)
+    .flatMap(({ rows }) => rows)
+    .filter((entry) => entry.pair && entry.completed && entry.company !== undefined)
+    .sort((a, b) => Date.parse(b.at) - Date.parse(a.at))[0];
+  return latest?.company === "yes" ? latest.activity : undefined;
+}
+
 export function remaining(deadline: number, now: number) {
   return Math.max(0, Math.ceil((deadline - now) / 1000));
 }

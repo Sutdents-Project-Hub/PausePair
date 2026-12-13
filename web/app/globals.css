@@ -808,6 +808,69 @@ blockquote {
 .stats small {
   display: block;
 }
+.company-feedback {
+  min-inline-size: 0;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  margin: 24px auto;
+  max-width: 550px;
+}
+.company-feedback legend {
+  margin-inline: auto;
+  padding-inline: 6px;
+  text-wrap: balance;
+}
+.company-feedback p,
+.company-summary p {
+  text-wrap: pretty;
+}
+.company-options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.company-options label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 9px;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--white);
+  cursor: pointer;
+}
+.company-options label:has(input:checked) {
+  border-color: var(--purple);
+  background: var(--lavender);
+}
+.company-options input {
+  width: 16px;
+  height: 16px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--purple);
+}
+.company-feedback:disabled label {
+  cursor: default;
+}
+.company-clear {
+  margin-top: 6px;
+}
+.company-summary {
+  margin-bottom: 24px;
+  font-variant-numeric: tabular-nums;
+}
+.company-summary h2 {
+  font-size: 17px;
+  margin-bottom: 4px;
+  text-wrap: balance;
+}
+.company-summary p {
+  margin-bottom: 0;
+}
 .chart-panel {
   background: var(--white);
   border: 1px solid var(--line);
@@ -1493,6 +1556,13 @@ dialog::backdrop {
   .flow .mood span {
     font-size: 12px;
     overflow-wrap: anywhere;
+  }
+  .flow .mood {
+    padding-inline: 1px;
+  }
+  .company-options label {
+    padding-inline: 7px;
+    font-size: 14px;
   }
   .hero .mood {
     padding: 6px 1px;

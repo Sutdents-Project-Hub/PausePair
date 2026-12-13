@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   activities,
   recommend,
+  recentCompanyActivity,
   invitation,
   decode,
   persist,
@@ -90,6 +91,7 @@ test("no records is truly empty and has no synthetic trends", () => {
     pairs: 0,
     change: null,
     changeCount: 0,
+    company: { yes: 0, answered: 0, unanswered: 0 },
   });
 });
 test("explicit persistence round trips versioned records", () => {
@@ -192,6 +194,7 @@ test("stopped early is not completed, shared success or change evidence", () => 
     pairs: 0,
     change: null,
     changeCount: 0,
+    company: { yes: 0, answered: 0, unanswered: 0 },
   });
 });
 test("change denominator only counts matched finished answers", () => {
@@ -204,7 +207,7 @@ test("change denominator only counts matched finished answers", () => {
       ],
       now,
     ),
-    { count: 2, pairs: 2, change: 2, changeCount: 1 },
+    { count: 2, pairs: 2, change: 2, changeCount: 1, company: { yes: 0, answered: 0, unanswered: 2 } },
   );
 });
 test("countdown uses deadlines, catches up after background throttling, clamps to zero", () => {
@@ -225,4 +228,65 @@ test("paper cards reuse the two pair activities, twice each, with bilingual step
     assert.equal(a.steps.length, 3);
     for (const step of a.steps) assert.ok(step.every(value => value.length > 0));
   }
+});
+
+test("old records and all three optional company answers round trip together", () => {
+  const entries: Entry[] = [
+    row,
+    { ...row, id: "yes", company: "yes" },
+    { ...row, id: "no", company: "no" },
+    { ...row, id: "unsure", company: "unsure" },
+  ];
+  let stored = "";
+  assert.ok(persist({ setItem: (_key, raw) => { stored = raw; } }, entries));
+  assert.deepEqual(decode(stored), entries);
+  for (const patch of [
+    { activity: "cloud", pair: false, company: "yes" },
+    { completed: false, company: "yes" },
+    { company: "" },
+    { company: null },
+    { company: 1 },
+  ]) {
+    assert.throws(() =>
+      decode(JSON.stringify({ version: 1, entries: [{ ...row, ...patch }] })),
+    );
+  }
+});
+
+test("company counts use answered completed pairs, including no and unsure in the denominator", () => {
+  const oldest = new Date(now);
+  oldest.setDate(oldest.getDate() - 6);
+  oldest.setHours(0, 0, 0, 0);
+  const justBefore = new Date(+oldest - 1);
+  const future = new Date(+now + 1);
+  assert.deepEqual(
+    stats([
+      row,
+      { ...row, id: "yes", company: "yes", at: oldest.toISOString() },
+      { ...row, id: "no", company: "no" },
+      { ...row, id: "unsure", company: "unsure" },
+      { ...row, id: "stop", completed: false },
+      { ...row, id: "solo", activity: "cloud", pair: false },
+      { ...row, id: "old", company: "yes", at: justBefore.toISOString() },
+      { ...row, id: "future", company: "yes", at: future.toISOString() },
+    ], now).company,
+    { yes: 1, answered: 3, unanswered: 1 },
+  );
+});
+
+test("recent feedback can reorder only eligible pair activities, with alternatives intact", () => {
+  const older = new Date(+now - 1000).toISOString();
+  const positive: Entry = { ...row, at: older, activity: "colors", company: "yes" };
+  const recent = recentCompanyActivity([row, positive], now);
+  assert.equal(recent, "colors");
+  assert.equal(recommend({ ...input, mode: "pair" }, 0, recent).id, "colors");
+  assert.equal(recommend({ ...input, mode: "pair" }, 1, recent).id, "parallel");
+  assert.equal(recommend({ ...input, mode: "pair", minutes: 1 }, 0, recent).id, "parallel");
+  assert.equal(recommend(input, 0, recent).pair, false);
+  for (const company of ["no", "unsure"] as const)
+    assert.equal(recentCompanyActivity([positive, { ...row, company }], now), undefined);
+  const old = new Date(now);
+  old.setDate(old.getDate() - 7);
+  assert.equal(recentCompanyActivity([{ ...positive, at: old.toISOString() }], now), undefined);
+  assert.equal(recentCompanyActivity([{ ...positive, at: new Date(+now + 1).toISOString() }], now), undefined);
 });

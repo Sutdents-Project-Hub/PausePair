@@ -23,7 +23,7 @@ function OpenTableCard({ activity, lang }: { activity: Activity; lang: Lang }) {
         <strong>{t("沒人加入也可以自己歇", "No one joins? Take a solo break. ")}</strong>{" "}
         {activity.minutes === 1
           ? t("留在桌邊，安靜看看遠處的三個形狀。", "Stay at the table and quietly notice three shapes in the distance.")
-          : t("留在桌邊，自己找藍色、橘色和一個圓形。", "Stay at the table and look for something blue, something orange, and a round shape.")}
+          : t("留在桌邊，選一個顏色，自己找兩樣同色的東西。", "Stay at the table, choose a color, and look for two things that match.")}
         {" "}{t("做完或離桌前，把桌牌收起來。", "Put the sign away when you finish or before you leave the table.")}
       </p>
       <p className="paper-footer">{t("活動在這張桌子進行。時間約略即可。不登記姓名、不交換聯絡方式、不必說出感受。", "Do the activity at this table. Approximate time is fine. No names, contact details, or sharing feelings.")}</p>
@@ -66,7 +66,7 @@ export function PaperCards({ lang, onBack }: { lang: Lang; onBack: () => void })
             <ol>{activity.steps.map((step, i) => <li key={i}>{text(step, lang)}</li>)}</ol>
             <p className="paper-solo"><strong>{t("對方婉拒時：", "If they pass: ")}</strong>{activity.minutes === 1
               ? t("說聲謝謝，自己找個安全的位置坐下，看看遠處的三個形狀，準備好就回去。", "Thank them. Sit somewhere safe on your own, notice three shapes in the distance, and return when ready.")
-              : t("說聲謝謝，自己找藍色、橘色與圓形，找到或沒找到都能結束。", "Thank them. Look for blue, orange, and a round shape on your own. Finish whether you find them or not.")}</p>
+              : t("說聲謝謝，選一個顏色，自己找兩樣同色的東西。", "Thank them. Choose a color and spot two things that match on your own.")}</p>
             <p className="paper-footer">{t("自願參與，隨時可停。約略時間即可，不用手機或計時器。不必分享、填寫或留下紀錄。", "Always optional; stop anytime. Approximate time is fine. No phone or timer. No sharing, writing, or records.")}</p>
           </article>
         ))}

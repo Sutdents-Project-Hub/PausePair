@@ -22,6 +22,8 @@ import {
   activities,
   text,
   recommend,
+  recentCompanyActivity,
+  companyAnswers,
   invitation,
   decode,
   persist,
@@ -33,6 +35,7 @@ import {
   type Checkin,
   type Entry,
   type Activity,
+  type CompanyAnswer,
 } from "../lib/core";
 import { readTabMode, writeHandoff, writePublicMode } from "../lib/tab-mode";
 import { PaperCards } from "./paper-cards";
@@ -52,6 +55,7 @@ type Screen =
   | "settings"
   | "loading"
   | "paper";
+const companyOptions = ["yes", "no", "unsure"] as const;
 const moodWords = [
   ["很低落", "有點累", "還可以", "輕鬆些", "很不錯"],
   ["Very low", "A bit low", "Okay", "Lighter", "Feeling good"],
@@ -202,6 +206,8 @@ export default function Home() {
   const deadline = useRef(0);
   const [completed, setCompleted] = useState(false);
   const [after, setAfter] = useState<number | null>(null);
+  const [pairAccepted, setPairAccepted] = useState(false);
+  const [company, setCompany] = useState<CompanyAnswer | null>(null);
   const [saved, setSaved] = useState(false);
   const [pending, setPending] = useState<"clear" | string | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -283,6 +289,8 @@ export default function Home() {
     setActivity(activities.find((a) => a.id === "parallel")!);
     setSource("today");
     setAfter(null);
+    setPairAccepted(false);
+    setCompany(null);
     setSaved(false);
     setCompleted(false);
     scroll.current.invite = 0;
@@ -317,6 +325,8 @@ export default function Home() {
     setSleepInput("");
     setOffset(0);
     setAfter(null);
+    setPairAccepted(false);
+    setCompany(null);
     setSkipped(false);
   }
   function startClean() {
@@ -372,6 +382,8 @@ export default function Home() {
     setSource(screen === "recommend" ? "today" : screen);
     setActivity(a);
     setAfter(null);
+    setPairAccepted(false);
+    setCompany(null);
     setSaved(false);
     setCompleted(false);
     scroll.current.run = 0;
@@ -432,6 +444,8 @@ export default function Home() {
     setActivity(activities[0]);
     start(activities[0]);
   }
+  const canAnswerCompany = screen === "result" && !shared && !publicDevice &&
+    pairAccepted && activity.pair && completed;
   function save() {
     if (!canAccessRecords.current) return;
     if (corrupt) {
@@ -453,6 +467,7 @@ export default function Home() {
       energy: skipped ? null : checkin.energy,
       sleep: skipped ? null : checkin.sleep,
       completed,
+      ...(canAnswerCompany && company !== null ? { company } : {}),
     };
     let next: Entry[] = [];
     let ok = false;
@@ -491,7 +506,7 @@ export default function Home() {
     try {
       if (pending === "clear") {
         localStorage.removeItem(KEY);
-        ok = true;
+        ok = localStorage.getItem(KEY) === null;
       } else {
         ok = persist(
           localStorage,
@@ -521,7 +536,11 @@ export default function Home() {
     dialog.current?.showModal();
   }
   const privateHidden = shared || screen === "next";
-  const rec = recommend(checkin, offset);
+  const previousCompany = screen === "recommend" && !privateHidden && !publicDevice
+    ? recentCompanyActivity(records)
+    : undefined;
+  const rec = recommend(checkin, offset, previousCompany);
+  const recommendedFromFeedback = offset === 0 && rec.pair && rec.id === previousCompany;
   const days = lastSeven(records);
   const summary = stats(records);
   const sleepValid =
@@ -788,7 +807,7 @@ export default function Home() {
             </aside>
           </>
         )}
-        {screen === "recommend" && !publicDevice && (
+        {screen === "recommend" && !privateHidden && !publicDevice && (
           <section className="panel">
             <button className="text-button" onClick={() => go("today")}>
               <ArrowLeft size={16} />
@@ -943,7 +962,10 @@ export default function Home() {
                 </span>
                 <p>{text(rec.subtitle, lang)}</p>
                 <p className="reason">
-                  {t(
+                  {recommendedFromFeedback ? t(
+                    "這個活動符合你現在選的時間。你的近期紀錄裡，做這個活動時曾感到有人陪。你也可以換一個。",
+                    "This break fits the time you chose. In a recent saved answer, you felt someone was there with you during it. You can try a different break.",
+                  ) : t(
                     `依你選的${checkin.mode === "pair" ? "雙人" : "獨自"}方式與 ${checkin.minutes} 分鐘時間安排；${checkin.mood !== null && checkin.mood <= 2 ? "心情較低，先試試觀察身邊的小事。" : checkin.energy !== null && checkin.energy <= 2 ? "精力較低，給你少一點動作的選擇。" : checkin.energy !== null && checkin.energy >= 4 ? "精力充足，試試輕伸展或一起觀察。" : "留一段剛好放得進課間的空白。"}`,
                     `Fits your ${checkin.minutes}-minute window and ${checkin.mode === "pair" ? "shared" : "solo"} preference. ${checkin.mood !== null && checkin.mood <= 2 ? "A low mood can be a cue to try noticing your surroundings." : checkin.energy !== null && checkin.energy <= 2 ? "Lower energy: try a pause with less movement." : checkin.energy !== null && checkin.energy >= 4 ? "More energy: try gentle movement or shared noticing." : "A small pause that fits between classes."}`,
                   )}
@@ -1125,7 +1147,10 @@ export default function Home() {
               )}
             </p>
             <div className="actions">
-              <button className="primary" onClick={() => start()}>
+              <button className="primary" onClick={() => {
+                setPairAccepted(true);
+                start();
+              }}>
                 {t("好，一起開始", "Yes, let’s pause")}
                 <ArrowRight size={16} />
               </button>
@@ -1158,8 +1183,12 @@ export default function Home() {
                   ? t("改為獨自休息", "Take a solo break")
                   : t("我是本人，改為獨自休息", "I’m the owner. Start a solo break")}
               </button>
-              {publicDevice && (
+              {publicDevice ? (
                 <button onClick={() => finish(false)}>{t("結束並交還", "Finish and hand back")}</button>
+              ) : (
+                <button onClick={() => {
+                  if (releaseHandoff()) go(source);
+                }}>{t("我是本人，返回", "I’m the owner. Go back")}</button>
               )}
             </div>
           </section>
@@ -1276,7 +1305,7 @@ export default function Home() {
             </button>
           </section>
         )}
-        {screen === "result" && !publicDevice && (
+        {screen === "result" && !privateHidden && !publicDevice && (
           <section className="flow panel">
             <img
               className="flow-art"
@@ -1316,6 +1345,38 @@ export default function Home() {
               value={after}
               onChange={setAfter}
             />
+            {canAnswerCompany && (
+              <fieldset className="company-feedback" disabled={saved} aria-describedby="company-hint">
+                <legend>
+                  {t(
+                    "剛才一起做活動時，你有感到有人陪你嗎？",
+                    "During that break together, did you feel someone was there with you?",
+                  )}
+                </legend>
+                <p className="fine" id="company-hint">
+                  {t(
+                    "可略過。按下方的保存按鈕，才會把回答留在這個瀏覽器。",
+                    "Optional. Your answer stays in this browser only if you choose to save below.",
+                  )}
+                </p>
+                <div className="company-options">
+                  {companyOptions.map((answer) => (
+                    <label key={answer}>
+                      <input
+                        type="radio"
+                        name="company"
+                        checked={company === answer}
+                        onChange={() => setCompany(answer)}
+                      />
+                      {text(companyAnswers[answer], lang)}
+                    </label>
+                  ))}
+                </div>
+                <button className="text-button company-clear" onClick={() => setCompany(null)}>
+                  {t("清除回答", "Clear answer")}
+                </button>
+              </fieldset>
+            )}
             <div className="actions">
               <button className="primary" disabled={saved} onClick={save}>
                 {saved ? <Check size={17} /> : <BookOpen size={17} />}{" "}
@@ -1353,7 +1414,7 @@ export default function Home() {
             )}
           </section>
         )}
-        {screen === "review" && !publicDevice && (
+        {screen === "review" && !privateHidden && !publicDevice && (
           <section>
             <div className="page-heading">
               <span className="overline">LITTLE MOMENTS, YOURS TO KEEP</span>
@@ -1387,24 +1448,13 @@ export default function Home() {
                     <small>
                       {t("近七日完成休息", "Finished breaks · last 7 days")}
                     </small>
-                    <strong>
-                      {
-                        days.flatMap((d) => d.rows).filter((e) => e.completed)
-                          .length
-                      }
-                    </strong>
+                    <strong>{summary.count}</strong>
                   </div>
                   <div>
                     <small>
                       {t("一起完成次數", "Finished together · last 7 days")}
                     </small>
-                    <strong>
-                      {
-                        days
-                          .flatMap((d) => d.rows)
-                          .filter((e) => e.completed && e.pair).length
-                      }
-                    </strong>
+                    <strong>{summary.pairs}</strong>
                   </div>
                   <div>
                     <small>{t("前後感受平均差", "Average mood change")}</small>
@@ -1422,6 +1472,20 @@ export default function Home() {
                       )}
                     </small>
                   </div>
+                </div>
+                <div className="company-summary">
+                  <h2>{t("近七日 · 雙人活動的陪伴感", "Last 7 days · feeling accompanied")}</h2>
+                  <p>
+                    {summary.company.answered > 0 ? t(
+                      `${summary.company.answered} 筆有回答的雙人活動中，${summary.company.yes} 次感到有人陪。`,
+                      `Felt accompanied in ${summary.company.yes} of ${summary.company.answered} answered shared breaks.`,
+                    ) : t("還沒有陪伴感回答。", "No answers about companionship yet.")}
+                    {" "}
+                    {t(
+                      `${summary.company.unanswered} 次已存的雙人活動未回答。`,
+                      `Saved shared breaks without an answer · ${summary.company.unanswered}`,
+                    )}
+                  </p>
                 </div>
                 <div className="chart-panel">
                   <h2>
@@ -1521,6 +1585,12 @@ export default function Home() {
                           · {t("心情", "Mood")} {e.before ?? "—"} →{" "}
                           {e.after ?? "—"} · {t("睡眠", "Sleep")}{" "}
                           {e.sleep ?? "—"} h
+                          {e.pair && e.completed && <>
+                            {" · "}{t("陪伴感", "Felt accompanied")}{" "}
+                            {e.company === undefined
+                              ? t("未回答", "No answer")
+                              : text(companyAnswers[e.company], lang)}
+                          </>}
                         </p>
                       </div>
                       <button
