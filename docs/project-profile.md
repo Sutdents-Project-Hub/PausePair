@@ -7,6 +7,7 @@
 - Project slug：`pausepair`
 - Local Docker Compose project：`pausepair`
 - Stage：`competition`
+- 競賽狀態：已完成 NFTE WSI 2026–2027 報名，入圍及成績資訊未提供。
 - Product type：`web`
 - Bootstrap mode：`scaffold`
 - 目前實作：獨立的 `web/` 已有可操作的靜態網站與紙卡列印功能，初始化模式僅記錄初始結構。
