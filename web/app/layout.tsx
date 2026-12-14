@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import "./globals.css";
 export const metadata: Metadata = {
-  title: "PausePair｜一起歇",
+  title: "PausePair · A Moment Together",
   icons: { icon: "/art/mark.svg" },
   description:
-    "不用解釋，也可以一起歇一下。A little break, a little company. 私人的雙語課間休息工具。",
+    "Take a short break alone or invite a classmate to join you without sharing how you feel.",
 };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="zh-Hant">
+    <html lang="en">
       <body>{children}</body>
     </html>
   );

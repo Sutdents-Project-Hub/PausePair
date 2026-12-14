@@ -181,7 +181,7 @@ function Cards({
 }
 
 export default function Home() {
-  const [lang, setLang] = useState<Lang>("zh");
+  const [lang, setLang] = useState<Lang>("en");
   const t = (zh: string, en: string) => (lang === "zh" ? zh : en);
   const [screen, setScreen] = useState<Screen>("loading");
   const [checkin, setCheckin] = useState<Checkin>({
@@ -558,11 +558,11 @@ export default function Home() {
           <button
             className="brand"
             onClick={() => go("today")}
-            aria-label={t("PausePair 一起歇，首頁", "PausePair 一起歇, home")}
+            aria-label={t("PausePair 一起歇，首頁", "PausePair, home")}
           >
             <img src="/art/mark.svg" width="46" height="46" alt="" />
             <span>
-              PausePair<small>一起歇</small>
+              PausePair{lang === "zh" && <small>一起歇</small>}
             </span>
           </button>
           <nav aria-label={t("主要導覽", "Main navigation")}>

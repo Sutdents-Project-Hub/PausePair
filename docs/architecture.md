@@ -1,31 +1,31 @@
-# 系統架構與資料邊界
+# System Architecture and Data Boundaries
 
-`PausePair` 只包含一個 `web/` 元件，採用 Next.js App Router、React 與 TypeScript。套件清單、pnpm 鎖檔與建置指令直接放在 `web/`。靜態輸出位於 `web/out/`，可用 HTTP 伺服器預覽。專案代號與預留的本機 Compose 專案名稱均為 `pausepair`。目前無容器、後端服務、雲端帳號或部署設定。
+PausePair consists of a single `web/` component built with the Next.js App Router, React, and TypeScript. The package manifest, pnpm lockfile, and build scripts live directly in `web/`. The static build is written to `web/out/` and can be previewed with an HTTP server. The project slug and reserved local Docker Compose project name are both `pausepair`. The project currently has no containers, backend service, cloud account, or deployment configuration.
 
-## 從個人畫面到雙人活動
+## From a Private Screen to a Two-Person Activity
 
-1. `web/app/` 負責畫面、語言、鍵盤焦點、捲動和計時。未保存的近況與本次進度在分頁記憶體中。
-2. `web/lib/core.ts` 定義雙語活動、推薦、邀請、儲存驗證與七日摘要。先依人數、可用時間篩選，再用選填近況排列順序。符合雙人意願和可用時間時，近七日最近一筆已保存的陪伴感回答為「有」可優先推薦該活動，理由只顯示在私人推薦畫面。睡眠只供自己回顧，不參與風險評分。活動也能直接從清單選取。
-3. 邀請文字只取活動與語言。首頁一分鐘邀請直接選用 `parallel`，略過個人填答。先前未提交的近況不影響這次收尾提示，也不會存入這筆紀錄。使用者可以主動複製文字，剪貼簿的後續可見性由裝置決定。網站沒有傳送邀請的服務。
-4. 交接時以 `sessionStorage` 的 `pausepair.shared` 標記共用狀態。雙人畫面隱藏私人導覽，交還後由本人按鈕確認。這只是交接提示，沒有驗證身分。重新載入會失去進行中的活動。
-5. 活動倒數依截止時間計算。背景分頁可能延後畫面更新，歸零仍由使用者決定是否完成。
-6. 個人流程只有同學接受、共同活動標記完成、交還本人後，才在私人收尾顯示陪伴感問題。沒有預設選項，按原有保存鍵才會寫入。重新載入交還畫面不會恢復活動完成或回答。
+1. `web/app/` manages screens, language, keyboard focus, scroll position, and the timer. Unsaved check-in answers and activity progress are held in the tab's memory.
+2. `web/lib/core.ts` defines the bilingual activities, recommendations, invitation text, storage validation, and seven-day summaries. It filters by group size and available time, then uses the optional check-in to rank the results. If the user prefers a two-person break and has enough time, the activity from the most recent saved company response in the last seven days can rank first if that response was **Yes**. The reason appears only on the private recommendation screen. Sleep is for personal review and is never used for risk scoring. Users can also choose an activity directly from **Activities**.
+3. Invitation text uses only the activity and language. **Invite a classmate · 1 min** on **Today** selects `parallel` directly and skips the check-in. Previously unsubmitted answers do not affect the wrap-up prompt or enter this activity's record. The user can copy invitation text. What happens to the clipboard afterward depends on the device. The site has no service for sending invitations.
+4. During handoff, the app sets `pausepair.shared` in `sessionStorage`. The shared screen hides private navigation. The owner confirms with a button after the device is handed back. This is a handoff prompt without identity verification. Reloading loses the activity in progress.
+5. The timer counts down to a deadline. A background tab can delay updates to the display. The user still decides whether to mark the break complete when the timer reaches zero.
+6. The private wrap-up offers the company question only if the classmate accepted the invitation, the shared activity was marked complete, and the owner has the device back. No option is preselected. The existing save button is required to store the answer. Reloading the handback screen does not restore the completed activity or the answer.
 
-## 公用裝置模式
+## Public Device Mode
 
-`web/lib/tab-mode.ts` 在啟動讀取紀錄前檢查分頁狀態。`sessionStorage` 中的 `pausepair.public` 只區分公用中（active）與待交還（next）。開啟時清掉記憶體中的私人草稿和紀錄，公用時不載入或寫入既有個人紀錄，跨分頁的儲存事件也受此限制。接受並完成雙人活動後直接進入下一位流程，公用畫面不詢問陪伴感。按「下一位」重設進度，仍留在公用模式。確認關閉且旗標移除成功，才恢復個人功能並重新讀取。
+`web/lib/tab-mode.ts` checks the tab's mode before loading any records at startup. The `pausepair.public` flag in `sessionStorage` distinguishes an active public session (`active`) from one awaiting the next user (`next`). Turning on the mode clears private drafts and records from memory. In public mode, the tab skips all reads and writes of existing personal records, including in response to storage events from other tabs. Once a two-person activity is accepted and completed, the screen goes directly to the next-user flow and skips the company question. **Next person** resets progress and keeps public mode on. Personal features and record loading resume only after the user confirms and the app verifies that the flag was removed.
 
-無法讀取分頁狀態時先顯示受限畫面，寫入失敗會提示確認模式，不能保證重新整理後仍保留限制。這不是裝置鎖。應使用專屬瀏覽器設定檔，避免同一瀏覽器的其他分頁或離開模式後存取先前紀錄。
+When the app cannot read the tab state, it starts on a restricted screen. If setting the flag fails, it prompts the user to verify the mode because the restrictions may not survive a reload. Use a dedicated browser profile on a public device. Other tabs in the same profile and anyone who exits the mode may still be able to access existing records.
 
-## 紙本卡
+## Paper Cards
 
-`web/app/paper-cards.tsx` 只接收語言與返回動作，從 `paperActivities` 取得兩種雙人活動各兩份，或從 `tableActivities` 取得一分鐘、三分鐘的開放桌牌各一份。透過瀏覽器的列印功能輸出 A4 紙卡。卡片不讀取個人填答或紀錄，紙本活動不會納入七日統計。裝置交接期間沒有紙卡入口。
+`web/app/paper-cards.tsx` receives only the language and back action. It uses `paperActivities` for two copies each of two shared activities, or `tableActivities` for one copy each of the one-minute and three-minute open table signs. The browser prints the sheets on A4. Paper cards never read check-in answers or records, and paper activities are excluded from the seven-day summary. The paper preview is unavailable during device handoff.
 
-## 保存與刪除
+## Saving and Deleting Records
 
-- 個人按下保存才寫入同源的 `localStorage`，鍵名 `pausepair.records.v1`。記錄活動識別碼、時間、參與方式、完成狀態，以及自選填寫的心情、精力與睡眠。完成雙人活動且已填答時另存 `company: yes | no | unsure`。這個欄位可省略，舊版 v1 資料與跳過回答的紀錄均相容。其他選填欄位未輸入時保留空值。沒有收集同行者的回答、姓名或聯絡資料。
-- 上述資料沒有應用程式層加密，其他能開啟同一瀏覽器設定檔的人也可能讀到。共用裝置請避免保存。清除瀏覽器網站資料、私密模式結束或更換網址與連接埠都可能讓紀錄消失或無法讀取，沒有跨裝置備份。
-- 回顧以裝置當地日期計算含今天在內的七天。平均數只採用已填答的項目，不用零代替缺漏。陪伴感分母僅含已完成並且有回答的已存雙人活動，分子是答「有」的筆數，未回答另計。單筆與全部刪除均需明確確認，會一起移除該次回答。
-- `web/public/art/` 提供五張本地 SVG。圖示使用 Lucide，套件來源與授權見 [Lucide](https://lucide.dev/license) 與安裝套件的 LICENSE。沒有外部字型、聊天服務或分析追蹤 SDK。
+- A record is written to same-origin `localStorage` under `pausepair.records.v1` only when a user in personal mode chooses to save. The record includes the activity ID, timestamp, solo or pair participation, completion status, and optional mood, energy, and sleep. A completed two-person activity with an answer also stores `company: yes | no | unsure`. The field is optional, which keeps older v1 records and skipped answers compatible. Other optional fields are stored as null when left blank. The app does not collect a companion's response, name, or contact details.
+- Records have no application-level encryption. Anyone who can open the same browser profile may be able to read them. Avoid saving on public devices. Clearing browser site data, ending a private browsing session, or changing the site address or port may remove records or make them inaccessible. There is no cross-device backup.
+- The review covers seven days through today, using the device's local calendar. Averages include answered items only, leaving missing data blank. The company denominator includes only saved, completed two-person activities with an answer. The numerator is the count of **Yes** responses. Skipped answers are counted separately. Deleting one record or all records requires confirmation and removes the associated answers.
+- `web/public/art/` provides five local SVGs. See the [Lucide license](https://lucide.dev/license) and the installed package's LICENSE for the icon source and licensing terms. The site uses no external fonts, chat service, or analytics SDK.
 
-要新增帳號、遠端同步、生成式對談或任何對外資料傳輸，需重新評估同意流程、資料保存和存取界線。
+Adding accounts, remote sync, generative chat, or any outbound data transfer would require a fresh review of consent, retention, and access boundaries.

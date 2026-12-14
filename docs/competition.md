@@ -1,130 +1,130 @@
-# PausePair｜NFTE 競賽研究與展示
+# PausePair | NFTE Competition Research and Demo
 
-本案已完成 2026–2027 NFTE World Series of Innovation（WSI）Impact League 報名。現有資料未提供入圍、評審成績或真人試辦結果。研究、展示流程與當季規則整理如下，規則查核日期為 2026 年 12 月 13 日。
+PausePair has been entered in the 2026–2027 NFTE World Series of Innovation (WSI) Impact League. Finalist status, judges' scores, and results from any pilot with students are unavailable. This document records the research, demo, and season rules as checked on December 13, 2026.
 
-**先讀兩頁摘要**　[列印 PDF](brief.pdf) · [手機閱讀](brief.html)　｜　第一頁看需求與做法，第二頁看試辦規劃、成本估算及學生自測。
+**Two-page brief** · [Print PDF](brief.pdf) · [Download the HTML file for offline reading](brief.html). Page 1 covers the need and the design. Page 2 covers the proposed pilot, cost estimates, and a student exercise.
 
-## 先決定要讓評審記住什麼
+## What Should the Judges Remember?
 
-**一位學生有一分鐘，想找同學陪一下，又不想先說明自己怎麼了。** 對方也需要一個不失禮的婉拒方式。PausePair 把這個互動做成有明確時間、可安靜參與、可拒絕的小邀請。可以共用一部裝置，也能拿紙卡。即使沒有搭檔，仍有獨自做的選項。
+**A student has one minute and wants to ask a classmate to sit with them without first having to explain how they feel.** The classmate needs a way to pass gracefully, too. PausePair gives them a short invitation with a clear time limit, an option to join quietly, and a simple way to decline. They can share one device or use a paper card. A solo activity is available even if nobody joins.
 
-選擇 [MetLife Foundation Good Health and Well-Being Challenge](https://innovation.nfte.com/impact-challenges/metlife-foundation-good-health-and-well-being-challenge/) 的 SDG 3。該題直接詢問如何以共同活動促進連結、減少孤立。目標是讓一次自願的同儕互動更容易開始。心情、睡眠和七日回顧屬於使用者私人選項，無須填寫才能邀請。
+The [MetLife Foundation Good Health and Well-Being Challenge](https://innovation.nfte.com/impact-challenges/metlife-foundation-good-health-and-well-being-challenge/) addresses SDG 3 and asks how shared activities can strengthen connections and reduce isolation. The goal is to make it easier to start one voluntary peer interaction. Mood, sleep, and the seven-day review are private and optional. Students can invite someone without filling them out.
 
-## 同意一起坐，和真的感到陪伴，差在哪裡？
+## When Does Sitting Together Feel Like Company?
 
-[2024 年英國質性研究](https://www.frontiersin.org/journals/psychiatry/articles/10.3389/fpsyt.2024.1462189/full)在倫敦、曼徹斯特及南約克郡辦理 13 場藝術焦點團體，74 名參與者為 8–18 歲。有人重視一起做事，有人只想朋友在場；勉強湊在一起也可能令人更難受。這支持提供不同的共處方式，不能推定臺灣國中生的偏好，亦未驗證這張卡。
+A [2024 UK qualitative study](https://www.frontiersin.org/journals/psychiatry/articles/10.3389/fpsyt.2024.1462189/full) held 13 arts-based focus groups in London, Manchester, and South Yorkshire with 74 participants ages 8–18. Some valued doing something together, while others just wanted friends nearby. Being made to spend time together could make someone feel worse. The findings support offering different ways to spend time together. Preferences among Taiwanese junior high students and the effectiveness of this card remain untested.
 
-- **安靜在場**　下課只剩一分鐘，兩人不用先說明心情，並排各看一個地方。婉拒時，拿卡的人有下一步可做，另一人不用留下安慰他。
-- **做一件共同的事**　願意一起找三分鐘顏色時，甲先指一樣東西，乙找一件同色物，再交換，最後兩人共同選一色。找不到也能點頭結束。若指認顏色不方便，改選安靜共處。
-- **回答只屬於自己**　電子版僅在雙人接受、完成、交還後由本人自選回答。沒回答不推測感受。公用裝置不記錄，個人模式須主動保存。過去七日最近一筆有回答的雙人活動若為肯定，且本次仍選雙人、時間也夠，才可優先推薦同一活動。對方不看推薦理由。
-- **不能用答應次數代替感受**　若個人近七日存了四次已完成的雙人活動，分別答有、沒有、不確定及略過，[回顧](../web/lib/core.ts)會顯示三次有回答、其中一次感到陪伴，另一次未答。這是程式核對例。缺少舊欄位亦作未回答。一次活動只反映裝置持有人，不能當成兩名同學的共同答案。
+- **Quiet company.** With just one minute between classes, two students sit beside each other and look wherever they want without explaining how they feel. If the classmate passes, the inviter has something to do next, and the classmate is free to leave without having to comfort them.
+- **A shared activity.** If both students want to spend three minutes finding colors, the first points to an object and the second finds something in the same color. Then they swap roles and choose a color to look for together. They can nod to finish even if they find nothing. If identifying colors is difficult, they can choose **Quiet company**.
+- **An answer belongs to one person.** The device owner can answer the optional company question only after their classmate accepts, they finish the activity, and they get the device back. Skipped answers stay blank. Public device mode keeps no records. Personal mode requires a deliberate save. If the latest saved, answered two-person break in the past seven days was marked **Yes**, the same activity can rank first next time if the user still wants a partner and has enough time. Only the device owner sees the reason.
+- **Count answers about how it felt.** If a user saves four completed two-person activities in the last seven days, answering **Yes**, **No**, and **Not sure** once each and skipping once, [the review logic](../web/lib/core.ts) shows three answers, one **Yes**, and one skipped response. This is a software verification example. Older records missing the field are also counted as skipped. The answer reflects only the device owner's experience.
 
-## 這次要驗證的關鍵差異
+## What the Design Needs to Test
 
-### 如果同學想繼續看漫畫，能不能不解釋就離開？
+### Can a Classmate Get Back to Their Comic Without Explaining?
 
-[兒福聯盟 2026 台灣國中生學習壓力調查，第二節第 3 點](https://www.children.org.tw/publication_research/research_report/3047)於 2025 年 11–12 月取得 2,021 份有效網路問卷。24.6% 表示心情不好或遇到困擾時不跟任何人談。公校公告招募、私校立意抽樣，不能推廣到全臺或與下表的孤單比例相減。沉默可能是刻意保留空間，不能拿它來挑選「需要被幫忙」的學生。
+The [Child Welfare League Foundation's 2026 survey of academic stress among Taiwanese junior high students, section 2, item 3](https://www.children.org.tw/publication_research/research_report/3047) collected 2,021 valid online responses in November and December 2025. Of those respondents, 24.6% said they spoke to nobody when upset or facing a problem. Public schools recruited through announcements and private schools used purposive sampling. The result cannot be generalized to all of Taiwan or subtracted from the loneliness estimate in the evidence table below. Some students may choose to keep things to themselves. Silence is an unsuitable basis for deciding whom to help.
 
-[Griffin 等人，2017，頁 29–35](https://files.eric.ed.gov/fulltext/EJ1156319.pdf#page=3)研究的夥伴長椅已教過婉拒及被拒後離開。美國一所小學四至六年級操場上的平均獨處人數從 3.47 降到 2.76，兩期均數相差 0.71 人。研究含其他教學活動，也有學生反映取笑情況。看見一個人獨坐，無法分辨是自願獨處或不想被孤立。**不能把少了多少人獨坐，或多少人接受邀請，當成本案的成功標準。**
+In the Buddy Bench study by [Griffin et al. (2017), pp. 29–35](https://files.eric.ed.gov/fulltext/EJ1156319.pdf#page=3), students had already received instruction on how to decline and how to walk away after someone declined. On one U.S. elementary school playground serving grades four through six, the average number of students observed alone fell from 3.47 to 2.76, a difference of 0.71 students between the two periods. The study included other instructional activities, and some students reported teasing. Seeing a student sitting alone tells us little about whether they chose the time alone or felt excluded. Neither the number of students sitting alone nor the number of accepted invitations serves as PausePair's success criterion.
 
-**用一張卡檢查兩個人的選擇。** 小考後，一人想安靜坐一分鐘，另一人想看完漫畫。前者私下出示卡片，後者指「這次先不用」。邀請者說聲謝謝、收卡，自己找三個形狀。對方不需要交代理由或繼續陪同。卡片不能阻止追問，若換到圍觀環境反而更難拒絕，優先取消公開擺放。
+**Use one card to check how both people make a choice.** After a quiz, one student wants to sit quietly for a minute and another wants to finish a comic. The first student shows the card privately. The classmate points to **I’ll pass this time**. The inviter says thanks, puts the card away, and notices three shapes on their own. The classmate is free to leave without explaining or staying. The card cannot prevent someone from asking again. If an audience makes passing harder, remove the public display first.
 
-**八人自願試讀規劃。** 若進行試讀，每人拿一張一分鐘卡，先練習婉拒，之後可自行決定是否一起坐一分鐘。匿名問「能否不解釋就拒絕」和「對方有沒有再勸」。只有選擇共處的人再答「這一分鐘有感到有人陪嗎」。各題分列適用人數、回答與跳答人數。當天彙整後碎紙，不配對、不留心情紀錄。
+**Proposed card walkthrough with eight volunteers.** Each person gets a one-minute card and practices declining, then decides whether to sit with someone for a minute. Ask anonymously whether they could decline without explaining and whether the other person kept asking. Ask only those who chose to sit together whether they felt someone was there with them during that minute. For each question, report how many participants it applied to, how many answered, and how many skipped it. Tally and shred the slips the same day. Keep responses unpaired and retain no mood data.
 
-## 評審會看到什麼
+## What Will the Judges See?
 
-依 [2026 官方評分表](https://innovation.nfte.com/wp-content/uploads/2026/09/Impact_League_Judges_Rubric_2026_ENG.pdf)、[離線表格](https://innovation.nfte.com/wp-content/uploads/2026/09/Impact_League_Entry_Form_2026_ENG.pdf)與[參賽指南第 7–10 頁](https://innovation.nfte.com/wp-content/uploads/2026/09/Impact_League_Competitor_Guide_ENG_2026.pdf#page=7)，每項以 1 至 5 分評定。第 III 部分的解法題同時對應創意構想、行銷與競爭優勢、創新與可行性，合計 **50%**。
+The [2026 judges' rubric](https://innovation.nfte.com/wp-content/uploads/2026/09/Impact_League_Judges_Rubric_2026_ENG.pdf), [offline entry form](https://innovation.nfte.com/wp-content/uploads/2026/09/Impact_League_Entry_Form_2026_ENG.pdf), and [competitor guide, pp. 7–10](https://innovation.nfte.com/wp-content/uploads/2026/09/Impact_League_Competitor_Guide_ENG_2026.pdf#page=7) score each criterion from 1 to 5. The solution question in Part III covers Ideate, Marketing & Competitive Advantage, and Innovation & Feasibility, which together account for **50%**.
 
-| 準則及權重 | 取材欄位及高分條件 | PausePair 已有材料 | 仍會被追問的地方 |
+| Criterion and Weight | Entry Section and What Earns a High Score | What PausePair Has | Open Questions |
 |---|---|---|---|
-| 創意構想 Ideate 25% | III 前段。做法有原創性，切實回應需求，能講清運作方式 | 直接邀請 → 接受或婉拒 → 三步活動或獨處 → 交還裝置。紙卡保留相同選擇 | 若只介紹心情記錄、計時和圖表，讀者很難看出對方扮演什麼角色。應觀察輪流指色能否讓兩人都願意回應，也要接受安靜共處可能更合適 |
-| 同理與定義 Empathize & Define 20% | II 兩題。描述特定使用者、問題根源和後果 | 優先聚焦臺灣國中生，在短暫下課時間有想邀請的同學，卻擔心需要解釋感受。另一端是被邀請者 | 孤單盛行率沒有測量開口障礙。海外研究只能支持假設。有些學生身邊沒有合適的邀請對象，不能承諾為他們交到朋友 |
-| 行銷與競爭優勢 15% | I 名稱與 III 結尾。名稱好記，能清楚區別替代方法 | Pause 是短暫休息，Pair 是兩人同行。可以指向一張卡，不公開近況，也不用先加好友 | 直接口頭邀請本來就免費。要說明卡片能省下哪些溝通成本，也承認有些同學直接說更快 |
-| 創新與可行性 10% | III 運作細節。創新與落地方式都要可信 | 一台裝置即可交接，不能用手機時可用四張一頁的邀請卡或兩張一頁的桌牌。可不說話、不碰觸、不記名 | 紙卡看得懂嗎？取卡會不會讓人被貼標籤？裝置交還沒有驗證身分。不要宣稱全球首創或絕對保密 |
-| 挑戰與 SDG 對齊 10% | I 選題與 III 說明。直接回應贊助方提問 | 一項有時間限制、可自由退出的共同活動，對應社區連結與參與門檻 | 不能用列出的功能數或情緒分數代替社交連結證據 |
-| 執行與永續 10% | IV 支持類型與理由。解釋資源如何長期維持或擴大 | 建議選學校／教育體系。輔導室檢視用語，學生社團提供入口與補印，校方管理靜態網站 | 需確認有無承辦人、校規、印製預算與學生幹部交接。尚未取得學校承諾或報價 |
-| 反思與影響 10% | V。學生真實學到什麼，下個具體問題是什麼 | 可檢視手機限制如何改變設計，或婉拒能否降低壓力。保留修改前後的證據 | 學生應自己描述判斷、分歧與尚未理解之處。自動測試不能當作使用者訪談或學習反思 |
+| Ideate · 25% | Start of Part III. Explain an original approach that addresses the need and how it works. | Offer an invitation in person, accept or pass, follow a three-step activity or take a solo break, then hand back the device. The cards offer the same choices. | A demo that concentrates on mood tracking, timers, and charts can obscure the classmate's role. Observe whether both students want to respond when taking turns pointing to colors. Quiet company may work better for some students. |
+| Empathize & Define · 20% | Two questions in Part II. Identify the specific users, root cause, and consequences. | Focus first on Taiwanese junior high students who have a classmate they would like to invite during a short break but worry they would have to explain how they feel. The invited classmate is the other user. | Loneliness prevalence says little about barriers to asking for company. Overseas research can support a hypothesis. Some students have nobody suitable to ask, and a card cannot promise a friendship. |
+| Marketing & Competitive Advantage · 15% | Name in Part I and the end of Part III. Use a memorable name and explain how this approach differs from alternatives. | “Pause” is a short break and “Pair” means two people taking it together. Students can point to a card without disclosing how they feel or adding one another as friends. | A spoken invitation is already free. Explain where the card makes communication easier and acknowledge that some classmates can ask more quickly out loud. |
+| Innovation & Feasibility · 10% | Operating details in Part III. Show a credible innovation and a realistic implementation. | One device is enough. If phones are unavailable, use four invitations per sheet or two table signs per sheet. Students can join without talking, touching, or giving their names. | Can students understand the card? Could taking one draw unwanted attention? Device handback has no identity verification. Claims of being a world first or of absolute confidentiality would exceed the evidence. |
+| Challenge & SDG Alignment · 10% | Challenge selection in Part I and explanation in Part III. Answer the sponsor's question directly. | A time-limited shared activity with an open exit addresses community connection and barriers to participation. | Feature counts and mood scores cannot establish social connection. |
+| Implementation & Sustainability · 10% | Part IV. Identify the type of support and explain how it could sustain or grow the project. | Propose support from a school or education system. A counseling office reviews wording, a student club makes cards available and reprints them, and the school manages the static site. | Confirm staffing, school rules, a print budget, and handover between student leaders. PausePair has no school commitment or price quote. |
+| Reflection & Impact · 10% | Part V. Describe what the student actually learned and a specific next question. | Examine how phone restrictions shaped the design or whether making it easy to decline reduces pressure. Keep evidence from before and after revisions. | Students should describe their own decisions, disagreements, and unanswered questions. Automated tests cannot substitute for interviews or student reflection. |
 
-## 證據能支持到哪裡
+## How Far Does the Evidence Go?
 
-| 原始來源 | 對設計的意義 | 不足 |
+| Primary Source | Design Relevance | Limits |
 |---|---|---|
-| [衛福部國健署 112 年調查，表 4.5.11 第 1 頁](https://crc.sfaa.gov.tw/Uploadfile/Statiscs/80_20250915150011_3703645.pdf#page=1) | 2023 年臺灣國中生完訪樣本共 20,264 人。回溯 12 個月，經常或總是感到孤單、寂寞者的加權比例為 9.9% | 不可用加權比例乘樣本數當成精確人數。調查沒有問學生會不會使用 PausePair |
-| [英國 Childline 青少年質性研究](https://journals.sagepub.com/doi/full/10.1177/07435584221111121) | 研究分析 2018 年 4–5 月的 67 段匿名線上諮詢對話，發現部分青少年向朋友隱藏負面感受。因此邀請只談時間和活動 | 這些是主動求助者的對話，不能推論臺灣學生普遍如此，亦不能證明紙卡有效 |
-| [臺北市立民權國中行動載具管理辦法，第 2–3 頁](https://www.mqjh.tp.edu.tw/uploads/1768987844111nyhXpyJY.pdf#page=2) | 學校有集中保管手機的做法，因此新增可以事前印好、課間直接使用的紙卡 | 單校事例，不能當作所有學校的規定。該校沒有表示合作 |
-| [WHO 社會連結委員會](https://www.who.int/groups/commission-on-social-connection) | 可用於解釋社會連結的國際背景 | 調查年齡、問法與時間和臺灣資料不同，不能直接做國別高低比較 |
+| [Taiwan Health Promotion Administration's 2023 survey, table 4.5.11, p. 1](https://crc.sfaa.gov.tw/Uploadfile/Statiscs/80_20250915150011_3703645.pdf#page=1) | In a completed sample of 20,264 Taiwanese junior high students, the weighted percentage who reported often or always feeling lonely in the past 12 months was 9.9%. | Multiplying the weighted percentage by the sample size would not give an exact headcount. The survey did not ask whether students would use PausePair. |
+| [Qualitative study of UK Childline conversations with adolescents](https://journals.sagepub.com/doi/full/10.1177/07435584221111121) | The study analyzed 67 anonymous online counseling conversations from April–May 2018 and found that some adolescents hid negative feelings from friends. The invitation therefore mentions only the time and activity. | These were conversations with young people who had chosen to seek help. They cannot establish how Taiwanese students usually behave or whether the paper card works. |
+| [Taipei Municipal Minquan Junior High School's mobile device rules, pp. 2–3](https://www.mqjh.tp.edu.tw/uploads/1768987844111nyhXpyJY.pdf#page=2) | This school has a procedure for collecting and storing phones. PausePair added cards that can be printed ahead of time and used between classes. | This is an example from one school. The school has made no commitment to collaborate. |
+| [WHO Commission on Social Connection](https://www.who.int/groups/commission-on-social-connection) | Provides international context for social connection. | Differences in age groups, wording, and timing prevent direct comparisons with Taiwan's figures. |
 
-### 競爭優勢要和哪個做法比較
+### Alternatives and Trade-offs
 
-| 替代方法 | 既有優勢 | 本案有用的情境與代價 |
+| Alternative | Existing Advantage | Where PausePair Fits |
 |---|---|---|
-| 直接說「陪我坐一下」 | 最快、不需要工具 | 當雙方不知道如何開始或婉拒，卡片可提供共同用語。若彼此很熟，口頭邀請可能已足夠 |
-| [Waterville 學校的 Buddy Bench](https://www.anthonywayneschools.org/WatervilleCounseling) | 在固定地點讓其他同學知道有人想加入活動 | 邀請卡適合私下詢問。開放桌牌也讓人看見參與意願，另提供限時活動、雙方同意和退出指引。公共設置仍有被貼標籤的風險 |
-| [How We Feel](https://apps.apple.com/ca/app/how-we-feel/id1562706384) | 辨識感受、觀察個人模式 | 把邀請從私人記錄中分開，即使略過所有問題也能參與 |
-| [Finch 的 Good Vibes](https://help.finchcare.com/hc/en-us/articles/37780369483533-Sending-Good-Vibes) | 已加入好友的人可以互傳鼓勵訊息 | 同學就在身邊時，直接交接或拿紙卡即可共同活動，不需要建立社交名單 |
+| Ask out loud, “Want to sit with me for a minute?” | Fastest option and needs no tools. | The card offers both students words to use if inviting or declining feels awkward. For close friends, asking out loud may be enough. |
+| [Waterville's Buddy Bench](https://www.anthonywayneschools.org/WatervilleCounseling) | Gives students a familiar place to signal that they want to join an activity. | A card lets someone ask privately. An open table sign also makes interest visible and adds a time limit, explicit agreement, and exit instructions. A public setup still carries a risk of labeling students. |
+| [How We Feel](https://apps.apple.com/ca/app/how-we-feel/id1562706384) | Helps users identify feelings and see their own patterns. | PausePair keeps the invitation separate from the private log so students can take part even if they skip every question. |
+| [Finch Good Vibes](https://help.finchcare.com/hc/en-us/articles/37780369483533-Sending-Good-Vibes) | Friends already connected in the app can send encouragement. | Classmates who are already nearby can hand over a device or paper card and start a shared activity without building a friend list. |
 
-[上一季 NFTE 結果](https://innovation.nfte.com/results/)列出 MetLife 第一名 SpinaFlex，並附示範影片。可觀察影片如何讓人看懂「誰、何時、怎麼用」，不以得獎名單反推評審偏好或擅自套用舊評分標準。
+[Last season's NFTE results](https://innovation.nfte.com/results/) list SpinaFlex as the MetLife challenge winner and include its demo video. The video can show how to communicate who uses a product, when, and how. The winners list provides no basis for assuming judge preferences or applying a previous season's rubric.
 
-PausePair 為獨立開發的原型，個人覺察與回顧的設計參考 PsyGuard AI。
+PausePair is an independently developed prototype. PsyGuard AI informed the design of its personal check-in and review.
 
-## 如何展示核心差異
+## Demo Walkthrough
 
-1. 從空白的瀏覽器設定檔開啟「今天」，按「邀同學歇 1 分鐘」。先示範對方婉拒，交還後仍能自己休息。這條路最能說明如何讓雙方都有選擇。
-2. 再示範接受、安靜活動與交還。若需呈現近況保護，從個人填答選雙人活動，只使用測試值。確認邀請不顯示私人答案，活動結束後由本人選擇是否保存。清除測試紀錄，避免放進成效分析。
-3. 回到「今天」開啟紙本卡，單獨展示其中一張。只看這一張，能否知道花多久、怎麼拒絕、接下來做什麼？讓觀眾看到手機被集中保管時如何使用。
-4. 沒有可以直接邀請的對象時，改印「開放桌牌」。在校方允許且附近有師長的公共桌展示。先示範一人等候，另一人可點頭或指向選項，兩人同意才開始。也示範沒人加入時如何自己休息、收起桌牌。桌牌不保證能找到同伴。
-5. 使用獨立瀏覽器設定檔開啟公用裝置模式，跑完一輪後按「下一位」。示範略過感受、無保存入口及不顯示上一人的回顧。公用模式可由持有人確認關閉，不提供身分驗證。
+1. In a clean browser profile, open **Today**, select **Invite a classmate · 1 min**, then **Show card / hand over**. First demonstrate **I’ll pass this time**. Hand back the device and choose **I’m the owner. Start a solo break** to show that both students still have a choice.
+2. Repeat the invitation, choose **Yes, let’s pause**, demonstrate the quiet break, then choose **Finish my break**. Hand back the device so the owner can select **I’m the owner. Return to my space**. To show the privacy boundary, start a two-person activity from a personal check-in with test values. Confirm that no private answers appear on the invitation, and let the owner decide whether to choose **Save this break locally** after the break. Clear the test record and leave it out of any impact analysis.
+3. Return to **Today**, open **Paper cards & open table signs**, choose **Classmate invitation**, and show just one card. Can someone tell how long the break takes, how to decline, and what to do next from that one card? Show how it works when the school is holding students' phones.
+4. When there is no one to invite directly, print **Open table signs**. Demonstrate one at a school-approved public table with staff nearby. One student waits at the table. Another can nod or point to an option, and the activity starts only when both agree. Also show the solo break and putting the sign away if nobody joins. A sign does not guarantee a partner.
+5. In a dedicated browser profile, go to **Public device mode** and select **Turn on public device mode**. Finish one break and choose **Next person**. Show that it skips the check-in, offers no save action, and hides the previous user's review. The person holding the device can confirm turning off public mode without identity verification.
 
-## 一所學校怎樣開始
+## How Could a School Get Started?
 
-建議先選一處可自由取用、沒有心理健康標籤的公共空間，例如圖書館一般活動區。不要求老師指定「孤單學生」，不登記領卡人，不把接受率當績效。用校方認可的電腦先預覽，再選繁中或英文列印。學生只要拿走一張卡就能用。允許使用裝置的時間則提供網頁。
+Choose a public area where students can take cards freely without attracting a mental-health label, such as a general activity area in the library. Avoid asking teachers to identify “lonely students,” logging who takes cards, or using acceptance rates as a performance measure. Preview the cards on a school-approved computer, then print the Traditional Chinese or English version. Each student can use one card on its own. Offer the website when device use is allowed.
 
-1. **開始前**　校方確認場地與手機規定，學生社團檢查語句，輔導室核對拒絕、退出及求助文字。確認能否直接用現有印表機和校內靜態空間。
-2. **維持運作**　指定一位社團負責人檢查卡片與補印，保留雙語來源和版本，學期交接由下一屆幹部與老師核對。學生免費使用，不出售資料。沒有網站時仍可使用已印好的紙卡。
-3. **估算成本**　一次試辦只印繁中邀請卡。每面 A4 產出 2 張一分鐘卡與 2 張三分鐘卡。印 4 面取得 8 張一分鐘卡，另外 8 張三分鐘卡留用。假設每面含紙 NT$2，總印費 NT$8，每位 NT$1。另預留 30 分鐘備料，教師審稿和值勤工時另計。尚未詢價。
-4. **評估是否擴大**　有脅迫或取笑就停止，交由校方處理。若有人再勸，先修改收卡說明。安全條件為八人皆能婉拒且無人再勸。另看自選共處者的個人回覆，有、沒有、不確定都在分母，跳答另列。至少四人作答且其中四分之三以上選有，兩關都通過才考慮換班複測。安全題缺答、無人共處或回答太少時暫緩，不催填也不勸加入。若安全但陪伴不足，下次先小規模試三分鐘找顏色。門檻僅用來決定是否值得再試，對同一組兩人不做配對或獨立樣本推論。以上都不能證明孤單感下降。
+1. **Before starting.** The school checks the venue and phone rules, the student club reviews the wording, and the counseling office checks how the cards describe declining, leaving, and getting help. Confirm whether an existing printer and school-hosted static web space are available.
+2. **Ongoing upkeep.** Assign a student club lead to check and reprint cards and keep the bilingual source files and versions. At the semester handover, incoming club leaders and a teacher review them. Students use the cards for free, and the project does not sell data. Printed cards can still be used if the site goes offline.
+3. **Cost estimate.** For the initial pilot, print only Traditional Chinese invitation sheets. Each printed A4 side yields two one-minute cards and two three-minute cards. Four sides provide eight one-minute cards, with eight three-minute cards left for later. At an assumed NT$2 per printed side including paper, the total is NT$8, or NT$1 per participant. Allow 30 minutes to prepare materials, plus teacher review and supervision time. Prices have yet to be quoted.
+4. **Deciding whether to expand.** Stop if anyone is pressured or teased, and refer the issue to the school. Revise the instructions for putting away the card if someone keeps asking. The safety criterion is that all eight participants can decline without anyone asking again. Collect separate responses from those who chose to sit together. **Yes**, **No**, and **Not sure** all count in the denominator. Count skipped responses separately. Consider repeating the pilot with another class only if both criteria are met: at least four people answer the company question, at least three-quarters of those answering say **Yes**, and the safety criterion passes. Pause if anyone skips the safety questions, nobody sits together, or too few people respond. Leave participation and answers voluntary. If the safety criterion passes but the company threshold is missed, try **Find a shared color** with a small group next time. These thresholds guide whether to try again. Keep the two classmates' responses unpaired and avoid treating them as independent samples for statistical inference. This pilot cannot establish that loneliness went down.
 
-### 哪些證據有了，哪些還沒有
+### What Has Been Checked?
 
-Chromium 檢查了一分鐘紙卡上的獨處指引，以及電子邀請婉拒後的交還提示。紙卡提供不用手機就能婉拒的做法，現場是否仍有人勸說、旁人是否造成壓力，尚待校園試辦觀察。
+Chromium showed the one-minute paper card's solo instructions and the electronic invitation's handback prompt after a decline. The card gives students a way to pass without a phone. A school pilot would still need to observe whether students keep asking or whether bystanders create pressure.
 
-| 問題 | 可以怎麼驗證 | 證據界線 |
+| Question | How to Check | Evidence Boundary |
 |---|---|---|
-| 裝置能否隱藏近況、接受或婉拒、處理重整？ | 自動操作、檢查畫面與本機儲存。見 [Web 驗收說明](../web/README.md) | 僅證明測過的軟體行為，裝置交還沒有身分驗證 |
-| 紙卡是否不需要手機？ | 檢查裁下來的每張卡是否仍有完整指引與選擇，並檢視黑白版 | PDF 版面檢查無法證明實體印刷或學生理解 |
-| 能否快速邀請，也知道對方看到什麼？ | 日後試辦可記錄從首頁到亮出邀請的中位秒數、未完成者人數，以及正確辨識分享內容的人數／受測人數 | 只用測試情境，不收集真實心情。自動操作秒數無法代表學生操作時間 |
-| 能否讓人更自在地說「這次先不用」？ | 未來若可試辦，以相同情境比較口頭邀請與紙卡，交換順序。自願參與者可跳題或退出 | 記錄能自行找到婉拒與單人選項的人數／嘗試人數，另問是否覺得有壓力。此輪未辦理 |
-| 有沒有改善孤獨感？ | 需要適切設計、同意流程和更長期追蹤 | 七日心情差、發卡量、下載數都不能證明。現階段不提出療效或因果主張 |
+| Can the device hide check-in answers, handle acceptance or a decline, and handle a reload? | Automate interactions and inspect screens and local storage. See [Web verification](../web/README.md). | This verifies the tested software behavior. Handback provides no identity verification. |
+| Can students use the cards without a phone? | Check whether each cut-out card has complete instructions and choices, and inspect the black-and-white version. | A PDF layout check cannot establish physical print quality or whether students understand the card. |
+| Can students invite someone quickly and tell what the other person will see? | A future pilot could record the median number of seconds from the home screen to showing the invitation, how many do not finish, and how many correctly identify the shared information out of all participants tested. | Use test scenarios and collect no real mood data. Automation timings do not establish how fast students can complete the task. |
+| Does the card make it easier to say “I’ll pass this time”? | If a pilot is possible, compare a spoken invitation and the card in the same scenario, alternating the order. Volunteers can skip questions or leave. | Count how many participants find the decline and solo options on their own out of those who try, and ask separately about pressure. This comparison has yet to be run. |
+| Does it reduce loneliness? | This would require a suitable study design, consent procedures, and longer follow-up. | Seven-day mood changes, card distribution, and download counts cannot establish that effect. The project makes no therapeutic or causal claim. |
 
-## 2026–2027 賽季送件規則（歷史查考）
+## 2026–2027 Submission Rules (Historical Reference)
 
-當季初賽採線上書面作答。表格分為五部分、共八題，另有隊伍資料欄。[線上參賽平台](https://wsi.awardsplatform.com/) · [官方離線表格](https://innovation.nfte.com/wp-content/uploads/2026/09/Impact_League_Entry_Form_2026_ENG.pdf)
+The season's preliminary round used written online responses. The form has five parts with eight questions, plus team information. [Online entry portal](https://wsi.awardsplatform.com/) · [Official offline entry form](https://innovation.nfte.com/wp-content/uploads/2026/09/Impact_League_Entry_Form_2026_ENG.pdf)
 
-| 部分 | 作答內容 |
+| Part | What to Submit |
 |---|---|
-| I | 1. 作品名稱。2. 選擇的挑戰。 |
-| II | 3. 誰遇到什麼問題。4. 問題的根因及影響。 |
-| III | 5. 解法如何運作、回應挑戰，以及和既有做法的差異。 |
-| IV | 6. 適合的支持單位類型。7. 如何取得支持及維持運作。 |
-| V | 8. 實際學到什麼，以及下一個想探究的問題。 |
+| I | 1. Project name. 2. Selected challenge. |
+| II | 3. Who faces the problem and what it is. 4. Its root cause and impact. |
+| III | 5. How the solution works, addresses the challenge, and differs from existing approaches. |
+| IV | 6. The type of organization that could provide support. 7. How to obtain that support and sustain the project. |
+| V | 8. What the student learned and what they want to investigate next. |
 
-依當季規則，初賽圖片選填且不計分，各題前十名另交一分鐘提案影片，下一輪評審同看原提案與影片。圖片構想是用一張圖呈現邀請、接受或婉拒，以及紙卡的操作方式。截圖使用虛構資料。
+Under that season's rules, an image was optional and unscored in the preliminary round. The top ten entries per challenge also submit a one-minute pitch video. Judges in the next round consider the original proposal and the video together. A proposed image would show the invitation, the accept and decline choices, and how the paper card works. Screenshots use fictional data.
 
-### 當季參賽條件與揭露規定
+### Eligibility and Disclosure
 
-- Impact League 規定年齡 13–24 歲、每隊 1–4 人、每隊每題一件。未滿 18 歲由家長或法定監護人代為閱讀並同意。送件時作品須為原創且未曾投過 WSI，也要確認素材使用權與出鏡同意。[參賽協議](https://innovation.nfte.com/participation-agreement/)
-- 支援的作答語言包含英文、西班牙文、簡體中文、阿拉伯文和印地文。初審以書面作答。評審看得到隊名與選交圖片，截圖使用無個資的練習資料。[社群執行指南第 6–9 頁](https://innovation.nfte.com/wp-content/uploads/2026/09/WSI_Community_Implementation_Guide_ENG_2026.pdf#page=6)
-- 參賽指南第 3 頁提到同帳號可管理多件，第 11 頁 FAQ 提到每件需不同電郵。兩處說明有差異。這份紀錄未核實平台的實際作法，也未核實登入後的字數、附件大小、圖檔及決賽影片規格。
-- NFTE 要求據實揭露所用工具、用途及使用範圍，送件內容須符合學生原創性要求。[NFTE AI 使用指南第 11 頁](https://innovation.nfte.com/wp-content/uploads/2025/07/NFTE-Artificial-Intelligence-AI-Usage-Guide-1.pdf#page=11)
+- Impact League was open to ages 13–24, in teams of one to four, with one entry per team per challenge. A parent or legal guardian must read and consent on behalf of a participant under 18. Entries must be original and never previously submitted to WSI. Check usage rights for materials and consent from anyone who appears. [Participation agreement](https://innovation.nfte.com/participation-agreement/)
+- Supported response languages included English, Spanish, Simplified Chinese, Arabic, and Hindi. The preliminary round uses written responses. Judges can see team names and optional images. Screenshots use practice data without personal information. [Community implementation guide, pp. 6–9](https://innovation.nfte.com/wp-content/uploads/2026/09/WSI_Community_Implementation_Guide_ENG_2026.pdf#page=6)
+- Page 3 of the competitor guide says one account can manage multiple entries, while the FAQ on page 11 says each entry needs a different email address. The portal's actual behavior, word limits after signing in, attachment sizes, image requirements, and finalist video specifications remain unverified.
+- NFTE requires accurate disclosure of tools used, their purpose, and the extent of their use. Submissions must meet the competition's student originality requirements. [NFTE AI usage guide, p. 11](https://innovation.nfte.com/wp-content/uploads/2025/07/NFTE-Artificial-Intelligence-AI-Usage-Guide-1.pdf#page=11)
 
-## 如果下一屆只拿到這份教材
+## Handoff to Next Year's Student Team
 
-建議輔導室每學期用 15 分鐘核對退出用語，社團 15 分鐘補印與交接，資訊社 30 分鐘重建靜態網站、抽測交還及公用模式。用空白測試瀏覽器走一次婉拒和一次接受，關閉後重開，確認公用模式無私人答案。若失敗就停止提供共用網頁，只留紙卡，直到修正。不得匯出學生的個人回顧來評量社團。
+Each semester, allow 15 minutes for the counseling office to review the wording about leaving an activity, 15 minutes for the student club to reprint cards and hand over duties, and 30 minutes for the computing club to rebuild the static site and spot-check device handback and public mode. In a clean test browser, decline one invitation and accept another. Close and reopen the browser and confirm that public mode shows no private answers. If the check fails, suspend the shared website and use paper cards until the issue is fixed. Do not export students' private reviews to assess the club.
 
-第一次八人試辦僅需四面。若通過再往另一班試一次相同規模，使用全新一分鐘卡共八面、NT$16，建議由社團活動影印額度支應。兩次各 30 分鐘備料，加上上述一小時交接，課外人力約兩小時，值勤另計。沒有承辦人或可自由離開的空間就不設桌牌。所有成本、分工和時數都待校方確認。
+The first eight-person pilot uses four printed sides. If it passes, repeat it in another class at the same scale. Fresh one-minute cards for both pilots would require eight printed sides at a total estimated cost of NT$16, which could come from the student club's photocopy allowance. With 30 minutes of prep for each pilot and one hour for the handover above, the estimate is about two hours of extracurricular work, plus supervision. Use a table sign only if someone is responsible for it and students are free to leave the area. All costs, roles, and time estimates are subject to school confirmation.
 
-## 學生自測思考題
+## Student Exercise and Reflection
 
-輪流扮演邀請者和被邀請者，比較私下遞卡和口頭邀請，再假設有同學圍觀。婉拒和結束各要說幾句？旁人看得到什麼？自行改寫一行再試。這項練習可以檢查步驟，其他同學的實際感受仍未知。
+Take turns playing the inviter and the classmate they ask. Compare handing over the card privately with asking out loud. Then imagine other classmates are watching. How many words does it take to decline or end the break? What can bystanders see? Rewrite one line yourself and try it again. This exercise can check the steps. How other students would feel remains unknown.
 
-可記下原先的判斷、實際觀察、因此保留或調整的做法及下一個驗證問題。當季書面提案的第 V 部分著重學生自己的實際經驗。
+Record what you expected, what you actually saw, what you kept or changed, and the next question you want to test. Part V of the season's written proposal focuses on the student's own experience.

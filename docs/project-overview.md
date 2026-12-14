@@ -1,35 +1,41 @@
-# PausePair｜一起歇
+# PausePair
 
-本案已完成 NFTE WSI 2026–2027 報名，入圍及成績資訊未提供。
+PausePair has been entered in the 2026–2027 NFTE World Series of Innovation. Finalist status and scores are unavailable.
 
-## 誰會用到
+## Who Would Use It?
 
-一名學生剛下課，距離下一堂課只剩幾分鐘。想安靜坐著，也希望有人在旁邊，但不想回答「怎麼了」。邀請同學做一件時間很短、可以不說話的事，雙方比較容易知道要做什麼、要花多久、怎麼停下來。這是設計情境，尚待學生試用驗證。
+A student has just left class and has a few minutes before the next one. They want to sit quietly with someone nearby, without having to answer “What's wrong?” An invitation to a brief, quiet activity gives both classmates a way to see what they'll do, how long it will take, and how to stop. This is a design scenario that still needs testing with students.
 
-## 驗收重點
+## Acceptance Criteria
 
-| 情境 | 可以看見的結果 |
+| Situation | Observable behavior |
 |---|---|
-| 還沒準備好記錄心情 | 可以直接選活動，無須填寫睡眠、姓名或聯絡方式 |
-| 身邊沒有預先約好的同學 | 使用開放桌牌，雙方點頭或指出選項才開始。任何人均可退出，沒有同伴也能自行完成 |
-| 同一部校用裝置輪流使用 | 開啟公用裝置模式，略過填答、保存與回顧。完成後按「下一位」開始新一輪 |
-| 想直接邀同學坐一分鐘 | 今天頁可直接開啟邀請，未提交的近況不帶入這次活動。從預覽返回會回到原按鈕 |
-| 課間不能用手機 | 事先印好一張 A4，裁出四張可獨立使用的卡。可用手指出接受或婉拒，沒有填答要求 |
-| 只有很短的時間 | 推薦符合可用時間和單人或雙人偏好，活動庫可以自行改選 |
-| 準備把裝置交給同學 | 只出現邀請與活動需要的資訊，不能從共用畫面直接開啟回顧 |
-| 想一起做件小事 | 三分鐘「找一樣的天空色」輪流指選顏色，再一起找同色物件。可以全程坐著，不必談心或碰觸對方，也能隨時停止改為自己找 |
-| 對方不方便 | 可以婉拒，取回裝置後可以自己休息，毋須說明理由 |
-| 課間結束 | 可暫停、提前離開；個人模式先交還再回到私人畫面，公用模式交給下一位 |
-| 想知道剛才是否感到有人陪 | 兩人接受並完成、交還裝置後，在私人收尾可選有、沒有或不確定，也能略過。公用、婉拒、獨處及提早退出沒有這題 |
-| 想知道近期狀態 | 本人明確保存才有紀錄。近七日陪伴感用有回答的完成雙人活動為分母，另列未回答。這是本人回報的感受 |
-| 在小螢幕、鍵盤或減少動態設定下操作 | 有可見焦點，按鈕可操作，換步驟時仍看得到下一步，輸入不被過場打斷 |
+| A student isn't ready to log their mood | They can choose an activity directly. Sleep, name, and contact information are unnecessary. |
+| A student has no partner lined up | An open table sign lets both people opt in by nodding or pointing. Either can leave, and the student can still take a solo break if nobody joins. |
+| Students share one school device | **Public device mode** skips check-ins, saving, and review. After the break, **Next person** starts a fresh session. |
+| A student wants to ask a classmate to sit for one minute | **Invite a classmate · 1 min** on **Today** opens the invitation and leaves any unsubmitted check-in answers out of the new activity. Returning from the preview restores focus to the original button. |
+| Phones are unavailable between classes | Print one A4 sheet ahead of time and cut it into four standalone cards. Students can point to accept or pass without filling anything out. |
+| A student only has a little time | Recommendations match the available time and solo or pair preference. **Activities** lets the student choose something else. |
+| A student is about to hand over the device | The shared screen shows only invitation and activity information. **My moments** is out of reach from that screen. |
+| Two classmates want something to do together | In **Find a shared color**, they spend three minutes taking turns pointing to colors and then looking for a match together. They can stay seated and skip conversation or physical contact. Either can stop and look on their own. |
+| The other student is busy | They can pass without explaining. After getting the device back, the inviter can take a solo break. |
+| The break ends | Either student can pause or leave early. In personal mode, the device goes back to its owner before the private screen opens. In public mode, the device goes to the next user. |
+| A student wants to reflect on whether they felt someone was there with them | After both students agree and finish and the device goes back to its owner, the private wrap-up offers **Yes**, **No**, **Not sure**, or the option to skip. Public mode, declined invitations, solo breaks, and early exits skip the question. |
+| A student wants to review recent breaks | Records exist only if the student explicitly saves them. The seven-day company summary uses answered, completed two-person breaks as the denominator and counts skipped answers separately. Each response reflects the owner's own experience. |
+| A student uses a small screen, keyboard, or reduced-motion setting | Focus stays visible, buttons remain operable, the next step remains in view when the screen changes, and transitions leave input uninterrupted. |
 
-## 公用模式驗收
+## Public Device Mode Verification
 
-2026 年 12 月 13 日以 Chromium 先在個人模式保存測試資料，再監看瀏覽器對本機紀錄的讀寫。公用模式的接受、婉拒後獨處、下一位、重新整理及取消關閉全程未見存取。確認關閉後才讀回原紀錄，內容相同。繁中及英文桌牌皆輸出單頁 A4。未驗證實體印刷、其他瀏覽器、校方流程或同學的參與感受。
+On December 13, 2026, a Chromium test first saved personal-mode test data and then monitored reads and writes to local records. The test observed no record access while accepting an invitation, declining and taking a solo break, starting with **Next person**, reloading, or canceling the exit from public mode. The app read the original, unchanged records only after the tester confirmed the exit. Both the Traditional Chinese and English table signs printed to single-page A4 PDFs. This test did not cover physical printing, other browsers, school procedures, or how students feel about taking part.
 
-## 產品邊界
+## Product Boundaries
 
-雙人活動可共用一部裝置或使用紙卡，不配對陌生人、不推送訊息、不通知老師。邀請內容可以由使用者自行轉交。無需 API 金鑰、雲端帳號或第二部裝置。沒有醫療診斷、危機監測、真人諮詢或治療功能。
+Students can use one shared device or paper cards for a two-person break. PausePair does not match strangers, push messages, or notify teachers. Users may pass along their own invitations. No API key, cloud account, or second device is required. The app provides no medical diagnosis, crisis monitoring, live counseling, or treatment.
 
-交接畫面是為了減少無意間看見私人答案的情形。它無法阻止持有解鎖裝置的人開啟其他分頁或檢視瀏覽器資料。公用裝置請用獨立瀏覽器設定檔。公用模式只限制這個分頁的操作，關閉後可能看到原有紀錄。
+The handoff screen reduces accidental exposure of private answers. Anyone with the unlocked device can still open another tab or inspect browser data. Use a dedicated browser profile on a shared device. Public device mode applies only to the current tab, and existing records may become visible after it is turned off.
+
+## English edition checks (December 14, 2026)
+
+Lint, type checking, all 26 unit tests and the static build passed. With the browser locale set to Traditional Chinese, a fresh Chrome session opened in English at viewport widths of 320 and 1440 pixels. Switching to Traditional Chinese worked at both widths without horizontal overflow. Reloading opened the English interface again. The language switch does not add a new saved preference.
+
+At a 390-pixel viewport, Chrome exported the default classmate invitation cards in English on one A4 page. These checks cover browser output only. Physical printing and participant outcomes remain unverified.

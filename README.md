@@ -1,44 +1,44 @@
 <p align="center">
-  <img src="docs/logo.png" width="234" alt="PausePair｜一起歇 · A Moment Together">
+  <img src="docs/logo.png" width="234" alt="PausePair · A Moment Together">
 </p>
 
-# PausePair｜一起歇
+# PausePair
 
-**讓學生在課間找人一起休息，也讓想獨處的同學自在地說不用。**
+**Invite a classmate to take a break without having to explain how you feel.**
 
-已完成 NFTE World Series of Innovation 2026–2027（Impact League）報名<br>
-MetLife Foundation Good Health and Well-Being Challenge · SDG 3 健康與福祉
+[Read the two-page brief (PDF)](docs/brief.pdf) · [繁體中文家長導讀](docs/family.zh-TW.md)
 
-[閱讀兩頁專題介紹（PDF）](docs/brief.pdf)
+Registered for the **NFTE World Series of Innovation 2026–2027 · Impact League**<br>
+MetLife Foundation Good Health and Well-Being Challenge · SDG 3 Good Health and Well-Being
 
-## 「要不要陪我坐一分鐘？不用聊心事。」
+## “Want to sit together for a minute? We don’t have to talk.”
 
-有時候，孩子只是想有人坐在旁邊，卻不知道怎麼開口。被邀請的同學也可能正想一個人待著，擔心拒絕會讓朋友難過。一起歇把這兩種心情都放進了邀請方式裡。
+One student wants company but is unsure how to ask. Another needs a quiet moment alone and worries that saying no might hurt a friend. PausePair gives both students a choice.
 
-1. **想找人陪**　按「邀同學歇 1 分鐘」，亮出邀請卡。可以直接開始，不必先填心情或說明原因。
-2. **收到邀請**　同學可以指選接受或婉拒，不必解釋。接受後可以安靜坐一會兒，也能隨時停下來。
-3. **想自己休息**　婉拒後把裝置交還，邀請的人仍然可以選一個人做的活動。
+1. **Offer a short break.** Choose “Invite a classmate · 1 min” and show the invitation. Skip the private check-in entirely if you like.
+2. **Let the other person decide.** They can accept or decline without giving a reason. Either person can stop at any time.
+3. **Make room for a no.** After a decline, the classmate hands back the device. The person who asked can still take a break alone.
 
-如果有三分鐘，兩人還可以輪流指一個顏色，再一起找周圍同色的東西。學校不方便使用手機時，也能印出紙本邀請卡，或在桌上放張開放邀請的桌牌，讓想加入的人自己決定。
+With three minutes, students can take turns pointing to a color and spotting something nearby that matches. Where phones stay in lockers, printed invitation cards and open-table signs let students join on their own terms.
 
-> **和孩子聊聊**　如果你今天想自己休息，希望朋友聽到「今天先不用」之後怎麼回應？
+> **For families** · If you needed time alone today, what would you like a friend to say after you decline?
 
-## 同學會看見我的心情嗎？
+### What can a classmate see?
 
-邀請卡只顯示活動資訊。個人模式預設不保存，活動結束後可自行決定是否記下感受，留在目前瀏覽器供七日回顧。交還畫面沒有身分驗證，共用裝置請先開啟公用模式，停用紀錄讀寫與回顧。
+The invitation leaves out personal answers. In personal mode, saving is optional and off by default. Saved reflections stay in the current browser for a seven-day review. The hand-back screen does not verify identity. On a shared device, turn on **Public device mode** first to disable record access, saving and review.
 
-一起歇提供日常同儕陪伴活動，不做心理診斷，也無法取代專業諮商。
+PausePair supports everyday companionship. It does not diagnose health conditions or replace professional counseling.
 
-## 進一步了解
+## Explore the project
 
-目前提供繁體中文與英文的網站原型，可在電腦本機執行，尚未公開部署。兩頁介紹可直接閱讀，當中的試辦規劃尚未經實地驗證。
+The working prototype runs locally and has no public deployment. It opens in English on first use and supports Traditional Chinese. The proposed pilot has not yet been conducted.
 
-[專題研究與試辦設計](docs/competition.md) · [功能與驗證範圍](docs/project-overview.md) · [離線閱讀版（下載 HTML 後開啟）](docs/brief.html)
+[Research and pilot design](docs/competition.md) · [Features and verification](docs/project-overview.md) · [Offline brief (download and open in a browser)](docs/brief.html)
 
 <details>
-<summary>開發與維護說明</summary>
+<summary>Run the prototype and check the code</summary>
 
-使用 Node.js 24、pnpm 11.16.0 和 Next.js。從專案根目錄執行以下指令，無需設定環境變數或 API 金鑰。
+Use Node.js 24 and pnpm 11.16.0. The Next.js app requires no API keys or environment variables. From the repository root, run
 
 ```sh
 cd web
@@ -46,7 +46,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-啟動後開啟 <http://localhost:4313>。在 `web/` 執行以下檢查，靜態網站會輸出至 `web/out/`。
+Open <http://localhost:4313>. To verify the app, stop the development server and run the following from `web/`. The build writes the static site to `web/out/`.
 
 ```sh
 pnpm lint
@@ -55,6 +55,6 @@ pnpm test
 pnpm build
 ```
 
-[網站說明](web/README.md) · [系統架構](docs/architecture.md) · [專案設定](docs/project-profile.md) · [協作規則](AGENTS.md)
+[Web guide](web/README.md) · [Architecture](docs/architecture.md) · [Project profile](docs/project-profile.md) · [Contribution rules](AGENTS.md)
 
 </details>
